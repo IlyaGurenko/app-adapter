@@ -44,3 +44,7 @@ bin/
 /app-adapter-info/
 /logs
 /adapter.md
+*.log
+.env
+*.hprof
+

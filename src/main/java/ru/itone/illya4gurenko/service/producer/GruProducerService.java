@@ -1,5 +1,6 @@
 package ru.itone.illya4gurenko.service.producer;
 
+import io.micrometer.core.instrument.MeterRegistry;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
@@ -23,6 +24,8 @@ import java.util.List;
 @Slf4j
 public class GruProducerService {
 
+    private static final String REQUESTS_METRIC = "itone_adapter_requests_total";
+
     @Value("${batch.fetch-size:10000}")
     private int fetchSize;
 
@@ -38,6 +41,7 @@ public class GruProducerService {
     private final KafkaProducerSender kafkaProducerSender;
     private final ProducerStatusService producerStatusService;
     private final GruVistaDao gruVistaDao;
+    private final MeterRegistry meterRegistry;
 
     /**
      * выполняет один цикл вычитки большой пачки, нарезки по batchSize (100 штук),
@@ -67,6 +71,7 @@ public class GruProducerService {
 
             if (json == null || json.isEmpty()) {
                 log.error("failed to serialize producer message requestId={}", curDto.getRequestId());
+                countRequest("serialization_error");
                 continue;
             }
 
@@ -87,6 +92,7 @@ public class GruProducerService {
                         curDto.getRequestId(), topicOut, trans.getStatus());
 
                 hasSuccess = true;
+                countRequest("success");
 
             } catch (Exception e) {
                 log.error("failed to send request to kafka. requestId={}", curDto.getRequestId(), e);
@@ -108,9 +114,19 @@ public class GruProducerService {
                 } catch (Exception ex) {
                     log.error("failed to reset rows to WAIT for requestId={}", curDto.getRequestId(), ex);
                 }
+
+                countRequest("error");
             }
         }
 
         return hasSuccess;
+    }
+
+    /**
+     * учитывает результат отправки запроса в kafka ({@code success}, {@code error},
+     * {@code serialization_error}).
+     */
+    private void countRequest(String result) {
+        meterRegistry.counter(REQUESTS_METRIC, "result", result).increment();
     }
 }

@@ -1,5 +1,6 @@
 package ru.itone.illya4gurenko.config;
 
+import lombok.RequiredArgsConstructor;
 import org.apache.kafka.clients.consumer.ConsumerConfig;
 import org.apache.kafka.clients.producer.ProducerConfig;
 import org.apache.kafka.common.serialization.StringDeserializer;
@@ -13,6 +14,7 @@ import org.springframework.kafka.core.DefaultKafkaProducerFactory;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.kafka.core.ProducerFactory;
 import org.springframework.kafka.support.serializer.ErrorHandlingDeserializer;
+import ru.itone.illya4gurenko.metrics.KafkaClientMetricsBinder;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -24,7 +26,10 @@ import static ru.itone.illya4gurenko.utils.TimeAndSizeUtils.minutes;
  * класс конфигурации фабрик продюсеров, шаблонов и консьюмеров apache kafka.
  */
 @Configuration
+@RequiredArgsConstructor
 public class KafkaConfig {
+
+    private final KafkaClientMetricsBinder kafkaClientMetricsBinder;
 
     @Value("${spring.kafka.bootstrap-servers}")
     private String bootstrapServers;
@@ -49,7 +54,10 @@ public class KafkaConfig {
         props.put(ProducerConfig.ENABLE_IDEMPOTENCE_CONFIG, true);
         props.put(ProducerConfig.ACKS_CONFIG, "all");
 
-        return new DefaultKafkaProducerFactory<>(props);
+        DefaultKafkaProducerFactory<String, String> factory = new DefaultKafkaProducerFactory<>(props);
+        factory.addPostProcessor(kafkaClientMetricsBinder::bindProducer);
+
+        return factory;
     }
 
     /**
@@ -76,6 +84,9 @@ public class KafkaConfig {
         props.put(ConsumerConfig.VALUE_DESERIALIZER_CLASS_CONFIG, ErrorHandlingDeserializer.class);
         props.put(ErrorHandlingDeserializer.VALUE_DESERIALIZER_CLASS, StringDeserializer.class.getName());
 
-        return new DefaultKafkaConsumerFactory<>(props);
+        DefaultKafkaConsumerFactory<String, String> factory = new DefaultKafkaConsumerFactory<>(props);
+        factory.addPostProcessor(kafkaClientMetricsBinder::bindConsumer);
+
+        return factory;
     }
 }

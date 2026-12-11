@@ -1,5 +1,6 @@
 package ru.itone.illya4gurenko.service.consumer;
 
+import io.micrometer.core.instrument.MeterRegistry;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -26,7 +27,10 @@ import java.util.Map;
 @Slf4j
 public class GruValidateService {
 
+    private static final String REJECTS_METRIC = "itone_adapter_rejects_total";
+
     private final AdapterEntityFactory adapterEntityFactory;
+    private final MeterRegistry meterRegistry;
 
     /**
      * сопоставляет отправленные строки из бд с полученным ответом от kafka через удаление из мапы (map.remove).
@@ -44,7 +48,7 @@ public class GruValidateService {
             String errorReason = consumerDto.getError() != null
                     ? consumerDto.getError().getMessage()
                     : "Общая ошибка пачки";
-            return rejectEntireBatch(sentRows, requestId, errorReason);
+            return rejectEntireBatch(sentRows, requestId, errorReason, "batch_error");
         }
 
         Map<Long, GruVistaTab> remainingSentRows = new HashMap<>(sentRows.size() * 2);
@@ -75,8 +79,10 @@ public class GruValidateService {
         if (!remainingSentRows.isEmpty()) {
             log.error("Not all ENTITY_IDs received for requestId={}. Missing IDs: {}",
                     requestId, remainingSentRows.keySet());
-            return rejectEntireBatch(sentRows, requestId, "Not all rows returned in response");
+            return rejectEntireBatch(sentRows, requestId, "Not all rows returned in response", "missing_rows");
         }
+
+        countRejects("event_error", toReject.size());
 
         return new GruValidationResult(toUpdate, toReject, false, null);
     }
@@ -105,7 +111,8 @@ public class GruValidateService {
     /**
      * формирует списки отбраковки целиком для всей пачки отправленных записей с указанием причины.
      */
-    private GruValidationResult rejectEntireBatch(List<GruVistaTab> sentRows, String requestId, String reason) {
+    private GruValidationResult rejectEntireBatch(List<GruVistaTab> sentRows, String requestId, String reason,
+                                                  String reasonTag) {
         List<GruVistaTab> toUpdate = new ArrayList<>(sentRows.size());
         List<GruRejectTab> toReject = new ArrayList<>(sentRows.size());
 
@@ -118,6 +125,23 @@ public class GruValidateService {
             toReject.add(adapterEntityFactory.createRejectTab(row, requestId, reason));
         }
 
+        countRejects(reasonTag, toReject.size());
+
         return new GruValidationResult(toUpdate, toReject, true, reason);
+    }
+
+    /**
+     * учитывает количество отбракованных записей по ограниченному набору причин.
+     * <p>
+     * тег {@code reason} намеренно фиксированный ({@code batch_error}, {@code missing_rows},
+     * {@code event_error}), чтобы не плодить кардинальность из текстов ошибок.
+     * </p>
+     */
+    private void countRejects(String reason, int count) {
+        if (count <= 0) {
+            return;
+        }
+
+        meterRegistry.counter(REJECTS_METRIC, "reason", reason).increment(count);
     }
 }

@@ -2,6 +2,7 @@ package ru.itone.illya4gurenko.service.consumer;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import ru.itone.illya4gurenko.dto.ConsumerEventDto;
 import ru.itone.illya4gurenko.dto.ConsumerKafkaDto;
 import ru.itone.illya4gurenko.dto.ErrorDto;
@@ -23,7 +24,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class GruValidateServiceTest {
 
     private final AdapterEntityFactory adapterEntityFactory = new AdapterEntityFactory();
-    private final GruValidateService validateService = new GruValidateService(adapterEntityFactory);
+    private final SimpleMeterRegistry meterRegistry = new SimpleMeterRegistry();
+    private final GruValidateService validateService = new GruValidateService(adapterEntityFactory, meterRegistry);
 
     @Test
     @DisplayName("валидация пустых входных данных")
@@ -46,7 +48,9 @@ class GruValidateServiceTest {
         assertAll(
                 () -> assertTrue(result.batchFailed()),
                 () -> assertEquals("Batch failed", result.errorReason()),
-                () -> assertEquals(1, result.rowsToReject().size())
+                () -> assertEquals(1, result.rowsToReject().size()),
+                () -> assertEquals(1.0, meterRegistry.get("itone_adapter_rejects_total")
+                        .tag("reason", "batch_error").counter().count())
         );
     }
 
@@ -98,7 +102,9 @@ class GruValidateServiceTest {
                 () -> assertFalse(result.batchFailed()),
                 () -> assertEquals(1, result.rowsToUpdate().size()),
                 () -> assertEquals(FocStatus.ERROR, result.rowsToUpdate().get(0).getFocStatus()),
-                () -> assertEquals(1, result.rowsToReject().size())
+                () -> assertEquals(1, result.rowsToReject().size()),
+                () -> assertEquals(1.0, meterRegistry.get("itone_adapter_rejects_total")
+                        .tag("reason", "event_error").counter().count())
         );
     }
 
@@ -123,7 +129,9 @@ class GruValidateServiceTest {
         assertAll(
                 () -> assertTrue(result.batchFailed()),
                 () -> assertEquals("Not all rows returned in response", result.errorReason()),
-                () -> assertEquals(2, result.rowsToReject().size())
+                () -> assertEquals(2, result.rowsToReject().size()),
+                () -> assertEquals(2.0, meterRegistry.get("itone_adapter_rejects_total")
+                        .tag("reason", "missing_rows").counter().count())
         );
     }
 

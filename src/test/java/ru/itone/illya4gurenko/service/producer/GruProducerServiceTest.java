@@ -3,6 +3,8 @@ package ru.itone.illya4gurenko.service.producer;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import io.micrometer.core.instrument.MeterRegistry;
+import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import org.mockito.Mockito;
 import org.springframework.test.util.ReflectionTestUtils;
 import ru.itone.illya4gurenko.dao.GruVistaDao;
@@ -30,6 +32,7 @@ class GruProducerServiceTest {
     private final KafkaProducerSender kafkaProducerSender = Mockito.mock(KafkaProducerSender.class);
     private final ProducerStatusService producerStatusService = Mockito.mock(ProducerStatusService.class);
     private final GruVistaDao gruVistaDao = Mockito.mock(GruVistaDao.class);
+    private final MeterRegistry meterRegistry = new SimpleMeterRegistry();
 
     private GruProducerService producerService;
 
@@ -41,7 +44,8 @@ class GruProducerServiceTest {
                 adapterEntityFactory,
                 kafkaProducerSender,
                 producerStatusService,
-                gruVistaDao
+                gruVistaDao,
+                meterRegistry
         );
         ReflectionTestUtils.setField(producerService, "fetchSize", 100);
         ReflectionTestUtils.setField(producerService, "batchSize", 10);

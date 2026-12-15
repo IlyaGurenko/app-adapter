@@ -3,6 +3,8 @@ package ru.itone.illya4gurenko.service.consumer;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import io.micrometer.core.instrument.MeterRegistry;
+import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import org.mockito.Mockito;
 import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.transaction.TransactionStatus;
@@ -39,6 +41,7 @@ class GruConsumerServiceUnitTest {
     private final TransactionTemplate transactionTemplate = Mockito.mock(TransactionTemplate.class);
     private final GruValidateService gruValidateService = Mockito.mock(GruValidateService.class);
     private final ConsumerStatusService consumerStatusService = Mockito.mock(ConsumerStatusService.class);
+    private final MeterRegistry meterRegistry = new SimpleMeterRegistry();
 
     private GruConsumerService consumerService;
 
@@ -51,7 +54,8 @@ class GruConsumerServiceUnitTest {
                 gruRejectDao,
                 transactionTemplate,
                 gruValidateService,
-                consumerStatusService
+                consumerStatusService,
+                meterRegistry
         );
         ReflectionTestUtils.setField(consumerService, "numberPC", 161L);
 

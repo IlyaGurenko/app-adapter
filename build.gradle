@@ -42,6 +42,9 @@ dependencies {
     implementation 'org.springframework.boot:spring-boot-starter-validation'
     implementation 'org.springframework.boot:spring-boot-starter-actuator'
 
+    // Метрики Prometheus (registry для Actuator, /actuator/prometheus)
+    implementation 'io.micrometer:micrometer-registry-prometheus'
+
     // MyBatis
     implementation 'org.mybatis.spring.boot:mybatis-spring-boot-starter:3.0.4'
     implementation 'org.liquibase:liquibase-core'

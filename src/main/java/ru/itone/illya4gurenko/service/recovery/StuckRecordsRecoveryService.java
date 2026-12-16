@@ -22,7 +22,7 @@ public class StuckRecordsRecoveryService {
      * (только если для них НЕТ активной транзакции в APP_ADAPTER_TRANS).
      * Безопасен для любого объема очереди (хоть 10 млн записей).
      */
-    @Scheduled(fixedDelayString = "${recovery.stuck-records.delay:60000}", initialDelay = 15000)
+    @Scheduled(fixedDelayString = "${app-adapter.recovery.stuck-records.delay:60000}", initialDelay = 15000)
     public void recoverStuckRecords() {
         try {
             int resetCount = gruVistaDao.resetOrphanedStuckRecords();

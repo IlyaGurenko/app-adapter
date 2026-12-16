@@ -34,13 +34,13 @@ public class AppInitializer implements CommandLineRunner {
     private final ApplicationContext applicationContext;
     private final GruConsumerService gruConsumerService;
 
-    @Value("${batch.timeout.worker.delay:10000}")
+    @Value("${app-adapter.batch.timeout.worker.delay:10000}")
     private long delay;
 
-    @Value("${app.adapter.producer.pool-size:1}")
+    @Value("${app-adapter.producer.pool-size:1}")
     private int producerPoolSize;
 
-    @Value("${app.adapter.consumer.pool-size:1}")
+    @Value("${app-adapter.consumer.pool-size:1}")
     private int consumerPoolSize;
 
     private final Object lifecycleMonitor = new Object();

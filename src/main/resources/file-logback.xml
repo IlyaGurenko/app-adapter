@@ -1,7 +1,7 @@
 <configuration>
 
-    <!-- Поддержка свойства Spring Boot dynamic.log.path и переменной DYNAMIC_LOG_PATH -->
-    <springProperty scope="context" name="dynamicLogPath" source="dynamic.log.path" defaultValue="logs"/>
+    <!-- Поддержка свойства Spring Boot app-adapter.dynamic.log.path и переменной DYNAMIC_LOG_PATH -->
+    <springProperty scope="context" name="dynamicLogPath" source="app-adapter.dynamic.log.path" defaultValue="logs"/>
 
     <!-- Вывод в файл с автоматической ротацией -->
     <appender name="FILE" class="ch.qos.logback.core.rolling.RollingFileAppender">

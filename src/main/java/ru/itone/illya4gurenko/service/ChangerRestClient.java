@@ -15,7 +15,7 @@ public class ChangerRestClient {
 
     private final RestClient restClient;
 
-    public ChangerRestClient(@Value("${changer.url:http://localhost:8080}") String changerUrl) {
+    public ChangerRestClient(@Value("${app-adapter.changer.url:http://localhost:8080}") String changerUrl) {
         this.restClient = RestClient.builder()
                 .baseUrl(changerUrl)
                 .build();

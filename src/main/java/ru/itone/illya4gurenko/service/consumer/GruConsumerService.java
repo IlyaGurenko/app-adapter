@@ -32,7 +32,7 @@ public class GruConsumerService implements MessageConsumer {
     private static final String RESPONSES_METRIC = "itone_adapter_responses_total";
     private static final String RESPONSE_DURATION_METRIC = "itone_adapter_response_duration_seconds";
 
-    @Value("${pc.number}")
+    @Value("${app-adapter.pc.number}")
     private Long numberPC;
 
     private final MapperUtils mapperUtils;

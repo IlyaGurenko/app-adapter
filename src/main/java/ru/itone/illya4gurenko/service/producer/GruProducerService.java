@@ -26,13 +26,13 @@ public class GruProducerService {
 
     private static final String REQUESTS_METRIC = "itone_adapter_requests_total";
 
-    @Value("${batch.fetch-size:10000}")
+    @Value("${app-adapter.batch.fetch-size:10000}")
     private int fetchSize;
 
-    @Value("${batch.size:100}")
+    @Value("${app-adapter.batch.size:100}")
     private int batchSize;
 
-    @Value("${pc.number}")
+    @Value("${app-adapter.pc.number}")
     private Long nodeId;
 
     private final GruBatchingService batchingService;

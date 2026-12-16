@@ -9,11 +9,11 @@
 
     <!-- 2. Вывод в файл с ротацией -->
     <appender name="FILE" class="ch.qos.logback.core.rolling.RollingFileAppender">
-        <file>${dynamic.log.path:-logs}/app.log</file>
+        <file>${app-adapter.dynamic.log.path:-logs}/app.log</file>
         <append>true</append>
 
         <rollingPolicy class="ch.qos.logback.core.rolling.SizeAndTimeBasedRollingPolicy">
-            <fileNamePattern>${dynamic.log.path:-logs}/app.%d{yyyy-MM-dd}.%i.log.gz</fileNamePattern>
+            <fileNamePattern>${app-adapter.dynamic.log.path:-logs}/app.%d{yyyy-MM-dd}.%i.log.gz</fileNamePattern>
             <maxFileSize>25MB</maxFileSize>
             <maxHistory>3</maxHistory>
             <totalSizeCap>1GB</totalSizeCap>

@@ -15,8 +15,11 @@ public class ChangerRestClient {
 
     private final RestClient restClient;
 
-    public ChangerRestClient(@Value("${app-adapter.changer.url:http://localhost:8080}") String changerUrl) {
-        this.restClient = RestClient.builder()
+    public ChangerRestClient(RestClient.Builder restClientBuilder,
+                             @Value("${app-adapter.changer.url:http://localhost:8080}") String changerUrl) {
+        // Builder из Spring Boot уже настроен на ObservationRegistry,
+        // поэтому исходящий вызов получает клиентский span и передаёт traceparent.
+        this.restClient = restClientBuilder
                 .baseUrl(changerUrl)
                 .build();
     }

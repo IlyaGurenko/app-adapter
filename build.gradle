@@ -45,6 +45,10 @@ dependencies {
     // Метрики Prometheus (registry для Actuator, /actuator/prometheus)
     implementation 'io.micrometer:micrometer-registry-prometheus'
 
+    // Трейсинг OpenTelemetry: Micrometer Tracing bridge + OTLP exporter в Grafana Tempo
+    implementation 'io.micrometer:micrometer-tracing-bridge-otel'
+    implementation 'io.opentelemetry:opentelemetry-exporter-otlp'
+
     // MyBatis
     implementation 'org.mybatis.spring.boot:mybatis-spring-boot-starter:3.0.4'
     implementation 'org.liquibase:liquibase-core'

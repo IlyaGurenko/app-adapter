@@ -1,5 +1,8 @@
 package ru.itone.illya4gurenko.service.producer;
 
+import io.micrometer.tracing.Tracer;
+import io.micrometer.tracing.propagation.Propagator;
+import org.apache.kafka.clients.producer.ProducerRecord;
 import org.apache.kafka.clients.producer.RecordMetadata;
 import org.apache.kafka.common.TopicPartition;
 import org.junit.jupiter.api.DisplayName;
@@ -19,7 +22,8 @@ class KafkaProducerSenderTest {
 
     @SuppressWarnings("unchecked")
     private final KafkaTemplate<String, String> kafkaTemplate = Mockito.mock(KafkaTemplate.class);
-    private final KafkaProducerSender sender = new KafkaProducerSender(kafkaTemplate);
+    private final KafkaProducerSender sender = new KafkaProducerSender(
+            kafkaTemplate, Tracer.NOOP, Propagator.NOOP);
 
     @Test
     @DisplayName("успешная отправка сообщения в топик kafka")
@@ -28,7 +32,7 @@ class KafkaProducerSenderTest {
         SendResult<String, String> sendResult = new SendResult<>(null, metadata);
         CompletableFuture<SendResult<String, String>> future = CompletableFuture.completedFuture(sendResult);
 
-        when(kafkaTemplate.send(any(), any(), any())).thenReturn(future);
+        when(kafkaTemplate.send(any(ProducerRecord.class))).thenReturn(future);
 
         assertDoesNotThrow(() -> sender.send("t1", "k1", "payload"));
     }
@@ -39,7 +43,7 @@ class KafkaProducerSenderTest {
         CompletableFuture<SendResult<String, String>> future = new CompletableFuture<>();
         future.completeExceptionally(new RuntimeException("Delivery failed"));
 
-        when(kafkaTemplate.send(any(), any(), any())).thenReturn(future);
+        when(kafkaTemplate.send(any(ProducerRecord.class))).thenReturn(future);
 
         assertThrows(RuntimeException.class, () -> sender.send("t1", "k1", "payload"));
     }

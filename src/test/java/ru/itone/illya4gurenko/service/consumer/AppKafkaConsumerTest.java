@@ -1,5 +1,7 @@
 package ru.itone.illya4gurenko.service.consumer;
 
+import io.micrometer.tracing.Tracer;
+import io.micrometer.tracing.propagation.Propagator;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
@@ -11,7 +13,8 @@ class AppKafkaConsumerTest {
 
     @SuppressWarnings("unchecked")
     private final ConsumerFactory<String, String> consumerFactory = Mockito.mock(ConsumerFactory.class);
-    private final AppKafkaConsumer consumer = new AppKafkaConsumer(consumerFactory);
+    private final AppKafkaConsumer consumer = new AppKafkaConsumer(
+            consumerFactory, Tracer.NOOP, Propagator.NOOP);
 
     @Test
     @DisplayName("остановка незапущенного kafka консьюмера")

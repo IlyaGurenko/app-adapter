@@ -20,6 +20,7 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+@DisplayName("Тесты GruBatchingService")
 class GruBatchingServiceTest {
 
     private final GruVistaDao gruVistaDao = Mockito.mock(GruVistaDao.class);
@@ -27,7 +28,7 @@ class GruBatchingServiceTest {
     private final GruBatchingService batchingService = new GruBatchingService(gruVistaDao, factory);
 
     @Test
-    @DisplayName("батчинг при пустом списке записей")
+    @DisplayName("Батчинг при пустом списке записей")
     void testBatchAndUpdateEmpty() {
         when(gruVistaDao.fetchBatchForUpdate(100)).thenReturn(Collections.emptyList());
 
@@ -37,7 +38,7 @@ class GruBatchingServiceTest {
     }
 
     @Test
-    @DisplayName("разбиение записей на чанки и обновление статусов")
+    @DisplayName("Разбиение записей на чанки и обновление статусов")
     void testBatchAndUpdateChunks() {
         GruVistaTab r1 = new GruVistaTab().setId(1L).setSystemAccount("A1");
         GruVistaTab r2 = new GruVistaTab().setId(2L).setSystemAccount("A2");

@@ -21,6 +21,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+@DisplayName("Тесты GruValidateService")
 class GruValidateServiceTest {
 
     private final AdapterEntityFactory adapterEntityFactory = new AdapterEntityFactory();
@@ -28,14 +29,14 @@ class GruValidateServiceTest {
     private final GruValidateService validateService = new GruValidateService(adapterEntityFactory, meterRegistry);
 
     @Test
-    @DisplayName("валидация пустых входных данных")
+    @DisplayName("Валидация пустых входных данных")
     void testValidateEmptyInputs() {
         GruValidationResult result = validateService.validate(null, Collections.emptyList());
         assertTrue(result.rowsToUpdate().isEmpty());
     }
 
     @Test
-    @DisplayName("валидация ошибки статуса пакета")
+    @DisplayName("Валидация ошибки статуса пакета")
     void testValidateBatchStatusError() {
         ConsumerKafkaDto dto = new ConsumerKafkaDto()
                 .setRequestId("req-err")
@@ -55,7 +56,7 @@ class GruValidateServiceTest {
     }
 
     @Test
-    @DisplayName("успешная валидация пакета событий")
+    @DisplayName("Успешная валидация пакета событий")
     void testValidateSuccessFlow() {
         GruVistaTab row = new GruVistaTab().setId(10L).setSystemAccount("ACC10");
 
@@ -81,7 +82,7 @@ class GruValidateServiceTest {
     }
 
     @Test
-    @DisplayName("валидация отдельного события с ошибкой")
+    @DisplayName("Валидация отдельного события с ошибкой")
     void testValidateEventWithIndividualError() {
         GruVistaTab row = new GruVistaTab().setId(20L).setSystemAccount("ACC20");
 
@@ -109,7 +110,7 @@ class GruValidateServiceTest {
     }
 
     @Test
-    @DisplayName("валидация неполного набора строк в ответе")
+    @DisplayName("Валидация неполного набора строк в ответе")
     void testValidateMissingRowsInResponse() {
         GruVistaTab row1 = new GruVistaTab().setId(1L).setSystemAccount("A1");
         GruVistaTab row2 = new GruVistaTab().setId(2L).setSystemAccount("A2");
@@ -136,7 +137,7 @@ class GruValidateServiceTest {
     }
 
     @Test
-    @DisplayName("валидация неизвестного entityId")
+    @DisplayName("Валидация неизвестного entityId")
     void testValidateDuplicateOrUnknownEntityId() {
         GruVistaTab row1 = new GruVistaTab().setId(1L).setSystemAccount("A1");
 

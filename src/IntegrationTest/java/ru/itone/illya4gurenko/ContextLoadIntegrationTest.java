@@ -11,6 +11,7 @@ import ru.itone.illya4gurenko.config.AppInitializer;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 @SpringBootTest
+@DisplayName("Тесты загрузки контекста Spring")
 class ContextLoadIntegrationTest {
 
     @MockBean
@@ -20,7 +21,7 @@ class ContextLoadIntegrationTest {
     private ApplicationContext applicationContext;
 
     @Test
-    @DisplayName("проверка поднятия контекста")
+    @DisplayName("Проверка поднятия контекста Spring")
     void contextLoads() {
         assertNotNull(applicationContext);
     }

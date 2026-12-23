@@ -7,18 +7,18 @@ import ru.itone.illya4gurenko.controller.dto.ConsumerMetricsResponse;
 import ru.itone.illya4gurenko.entity.AppAdapterTrans;
 import ru.itone.illya4gurenko.repository.AppAdapterTransRepository;
 
-import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+@DisplayName("Тесты AppAdapterTransDao")
 class AppAdapterTransDaoTest {
 
     private final AppAdapterTransRepository repository = Mockito.mock(AppAdapterTransRepository.class);
     private final AppAdapterTransDao dao = new AppAdapterTransDao(repository);
 
     @Test
-    @DisplayName("сохранение транзакции адаптера")
+    @DisplayName("Сохранение транзакции адаптера")
     void testSave() {
         AppAdapterTrans trans = new AppAdapterTrans();
         dao.save(trans);
@@ -26,7 +26,7 @@ class AppAdapterTransDaoTest {
     }
 
     @Test
-    @DisplayName("обновление статуса транзакции адаптера")
+    @DisplayName("Обновление статуса транзакции адаптера")
     void testUpdateStatus() {
         AppAdapterTrans trans = new AppAdapterTrans();
         dao.updateStatus(trans);
@@ -34,7 +34,7 @@ class AppAdapterTransDaoTest {
     }
 
     @Test
-    @DisplayName("поиск транзакции по requestId")
+    @DisplayName("Поиск транзакции по requestId")
     void testFindByRequestId() {
         AppAdapterTrans trans = new AppAdapterTrans().setRequestId("r1");
         when(repository.findByRequestId("r1")).thenReturn(trans);
@@ -45,7 +45,7 @@ class AppAdapterTransDaoTest {
     }
 
     @Test
-    @DisplayName("получение метрик работы консьюмера")
+    @DisplayName("Получение метрик работы консьюмера")
     void testGetMetrics() {
         ConsumerMetricsResponse response = new ConsumerMetricsResponse(1, null, null, 1.0, "1 sec", 1.0, 1.0, 1.0, 100);
         when(repository.calculateMetrics()).thenReturn(response);

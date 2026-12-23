@@ -12,13 +12,14 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+@DisplayName("Тесты AppAdapterIoMsgsDao")
 class AppAdapterIoMsgsDaoTest {
 
     private final AppAdapterIoMsgsRepository repository = Mockito.mock(AppAdapterIoMsgsRepository.class);
     private final AppAdapterIoMsgsDao dao = new AppAdapterIoMsgsDao(repository);
 
     @Test
-    @DisplayName("сохранение входящего сообщения в dao")
+    @DisplayName("Сохранение входящего сообщения в DAO")
     void testSave() {
         AppAdapterIoMsgs msg = new AppAdapterIoMsgs();
 
@@ -28,7 +29,7 @@ class AppAdapterIoMsgsDaoTest {
     }
 
     @Test
-    @DisplayName("поиск записи io_msgs по requestId и направлению")
+    @DisplayName("Поиск записи io_msgs по requestId и направлению")
     void testFindByRequestIdAndDir() {
         AppAdapterIoMsgs expected = new AppAdapterIoMsgs().setTransId(1L).setDir(Dir.IN);
         when(repository.findByRequestIdAndDir("req-1", Dir.IN)).thenReturn(expected);
@@ -39,7 +40,7 @@ class AppAdapterIoMsgsDaoTest {
     }
 
     @Test
-    @DisplayName("возврат null при пустых параметрах поиска io_msgs")
+    @DisplayName("Возврат null при пустых параметрах поиска io_msgs")
     void testFindByRequestIdAndDirWhenBlank() {
         assertNull(dao.findByRequestIdAndDir(" ", Dir.IN));
     }

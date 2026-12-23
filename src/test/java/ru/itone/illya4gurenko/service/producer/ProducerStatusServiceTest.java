@@ -14,6 +14,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verify;
 
+@DisplayName("Тесты ProducerStatusService")
 class ProducerStatusServiceTest {
 
     private final AppAdapterTransDao transDao = Mockito.mock(AppAdapterTransDao.class);
@@ -22,7 +23,7 @@ class ProducerStatusServiceTest {
     private final ProducerStatusService statusService = new ProducerStatusService(transDao, ioMsgsDao, adapterEntityFactory);
 
     @Test
-    @DisplayName("сохранение начальной транзакции продюсером")
+    @DisplayName("Сохранение начальной транзакции продюсером")
     void testSaveInitialTrans() {
         AppAdapterTrans trans = new AppAdapterTrans().setRequestId("req-p");
 
@@ -36,7 +37,7 @@ class ProducerStatusServiceTest {
     }
 
     @Test
-    @DisplayName("сохранение успешного лога отправки в io_msgs")
+    @DisplayName("Сохранение успешного лога отправки в io_msgs")
     void testSaveSuccessLog() {
         AppAdapterTrans trans = new AppAdapterTrans().setId(5L);
 
@@ -46,7 +47,7 @@ class ProducerStatusServiceTest {
     }
 
     @Test
-    @DisplayName("пометка транзакции как ошибочной при сбое отправки")
+    @DisplayName("Пометка транзакции как ошибочной при сбое отправки")
     void testMarkAsError() {
         AppAdapterTrans trans = new AppAdapterTrans().setId(6L);
 

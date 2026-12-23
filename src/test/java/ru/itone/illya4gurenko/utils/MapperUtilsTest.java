@@ -9,13 +9,14 @@ import ru.itone.illya4gurenko.entity.enums.MsgType;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+@DisplayName("Тесты MapperUtils")
 class MapperUtilsTest {
 
     private final ObjectMapper objectMapper = new ObjectMapper();
     private final MapperUtils mapperUtils = new MapperUtils(objectMapper);
 
     @Test
-    @DisplayName("сериализация объекта в json строку")
+    @DisplayName("Сериализация объекта в JSON-строку")
     void testTryMappingToStrSuccess() {
         ProducerKafkaDto dto = new ProducerKafkaDto().setSystemId(MsgType.GRU).setRequestId("r1");
         String json = mapperUtils.tryMappingToStr(dto);
@@ -23,7 +24,7 @@ class MapperUtilsTest {
     }
 
     @Test
-    @DisplayName("возврат пустой строки при ошибке сериализации в json")
+    @DisplayName("Возврат пустой строки при ошибке сериализации в JSON")
     void testTryMappingToStrError() {
         ObjectMapper failingMapper = org.mockito.Mockito.mock(ObjectMapper.class);
         try {
@@ -35,7 +36,7 @@ class MapperUtilsTest {
     }
 
     @Test
-    @DisplayName("успешная десериализация в ConsumerKafkaDto")
+    @DisplayName("Успешная десериализация в ConsumerKafkaDto")
     void testTryMappingToConsumerKafkaDtoSuccess() {
         String json = "{\"requestId\":\"req-123\",\"status\":\"SUCCESS\"}";
         ConsumerKafkaDto dto = mapperUtils.tryMappingToConsumerKafkaDto(json);
@@ -43,14 +44,14 @@ class MapperUtilsTest {
     }
 
     @Test
-    @DisplayName("возврат null при некорректном json для ConsumerKafkaDto")
+    @DisplayName("Возврат null при некорректном JSON для ConsumerKafkaDto")
     void testTryMappingToConsumerKafkaDtoInvalidJson() {
         ConsumerKafkaDto dto = mapperUtils.tryMappingToConsumerKafkaDto("invalid-json");
         assertNull(dto);
     }
 
     @Test
-    @DisplayName("успешная десериализация в ProducerKafkaDto")
+    @DisplayName("Успешная десериализация в ProducerKafkaDto")
     void testTryMappingToProducerKafkaDtoSuccess() {
         String json = "{\"requestId\":\"req-prod\",\"systemId\":\"GRU\"}";
         ProducerKafkaDto dto = mapperUtils.tryMappingToProducerKafkaDto(json);
@@ -58,7 +59,7 @@ class MapperUtilsTest {
     }
 
     @Test
-    @DisplayName("возврат null при некорректном json для ProducerKafkaDto")
+    @DisplayName("Возврат null при некорректном JSON для ProducerKafkaDto")
     void testTryMappingToProducerKafkaDtoInvalidJson() {
         ProducerKafkaDto dto = mapperUtils.tryMappingToProducerKafkaDto("invalid-json");
         assertNull(dto);

@@ -17,6 +17,7 @@ import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+@DisplayName("Тесты GruRejectDao")
 class GruRejectDaoTest {
 
     private final GruRejectTabRepository repository = Mockito.mock(GruRejectTabRepository.class);
@@ -24,7 +25,7 @@ class GruRejectDaoTest {
     private final GruRejectDao dao = new GruRejectDao(repository, factory);
 
     @Test
-    @DisplayName("сохранение одной записи реджекта")
+    @DisplayName("Сохранение одной записи реджекта")
     void testSave() {
         GruRejectTab tab = new GruRejectTab();
         dao.save(tab);
@@ -32,13 +33,13 @@ class GruRejectDaoTest {
     }
 
     @Test
-    @DisplayName("пропуск сохранения пустого батча реджектов")
+    @DisplayName("Пропуск сохранения пустого батча реджектов")
     void testSaveBatchEmpty() {
         assertDoesNotThrow(() -> dao.saveBatch(Collections.emptyList()));
     }
 
     @Test
-    @DisplayName("успешное батчевое сохранение реджектов")
+    @DisplayName("Успешное батчевое сохранение реджектов")
     void testSaveBatchSuccess() {
         SqlSession session = Mockito.mock(SqlSession.class);
         GruRejectTabRepository mapper = Mockito.mock(GruRejectTabRepository.class);
@@ -52,7 +53,7 @@ class GruRejectDaoTest {
     }
 
     @Test
-    @DisplayName("ошибка при батчевом сохранении реджектов")
+    @DisplayName("Ошибка при батчевом сохранении реджектов")
     void testSaveBatchError() {
         SqlSession session = Mockito.mock(SqlSession.class);
         when(factory.openSession(ExecutorType.BATCH, false)).thenReturn(session);

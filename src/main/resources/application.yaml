@@ -9,13 +9,13 @@ management:
       probability: ${TRACING_SAMPLING_PROBABILITY:1.0}
   otlp:
     tracing:
-      endpoint: ${OTEL_EXPORTER_OTLP_TRACES_ENDPOINT:http://tempo:4318/v1/traces}
+      endpoint: ${OTEL_EXPORTER_OTLP_TRACES_ENDPOINT:http://localhost:4318/v1/traces}
 
 spring:
   lifecycle:
     timeout-per-shutdown-phase: 15s
   application:
-    name: adapter
+    name: app-adapter
   liquibase:
     enabled: true
     change-log: classpath:db/changelog/db.changelog-master.yaml
@@ -58,9 +58,9 @@ app-adapter:
   consumer:
     pool-size: 2
   pc:
-    number: 161
+    number: ${PC_NUMBER:161}
   dynamic:
     log:
-      path: ./logs/gru-adapter
+      path: ${DYNAMIC_LOG_PATH:./logs/app-adapter}
   changer:
     url: ${CHANGER_URL:http://localhost:8080}

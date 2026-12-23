@@ -17,6 +17,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.mockito.Mockito.when;
 
+@DisplayName("Тесты KafkaLatencyService")
 class KafkaLatencyServiceTest {
 
     private final ChangerRestClient changerRestClient = Mockito.mock(ChangerRestClient.class);
@@ -24,7 +25,7 @@ class KafkaLatencyServiceTest {
     private final KafkaLatencyService service = new KafkaLatencyService(changerRestClient, ioMsgsDao);
 
     @Test
-    @DisplayName("успешный расчет времени получения ответа адаптером из kafka")
+    @DisplayName("Успешный расчёт времени получения ответа адаптером из Kafka")
     void testCalculateReceiveFromKafkaLatencyOk() {
         ZoneId zone = ZoneId.of("Europe/Moscow");
         ZonedDateTime sentAt = ZonedDateTime.of(2026, 11, 18, 12, 0, 0, 0, zone);
@@ -44,7 +45,7 @@ class KafkaLatencyServiceTest {
     }
 
     @Test
-    @DisplayName("расчет времени получения из kafka при отсутствии данных ченджера")
+    @DisplayName("Расчёт времени получения из Kafka при отсутствии данных ченджера")
     void testCalculateReceiveFromKafkaLatencyNoChangerData() {
         when(changerRestClient.getLatestIoMsg("OUT")).thenReturn(null);
 
@@ -57,7 +58,7 @@ class KafkaLatencyServiceTest {
     }
 
     @Test
-    @DisplayName("расчет времени получения из kafka когда адаптер еще не получил ответ")
+    @DisplayName("Расчёт времени получения из Kafka, когда адаптер ещё не получил ответ")
     void testCalculateReceiveFromKafkaLatencyNotReceivedYet() {
         ZonedDateTime sentAt = ZonedDateTime.now();
         ChangerIoMsgDto changerOut = new ChangerIoMsgDto(1L, 10L, "req-pending", "KAFKA", "GRU", "OUT", "161", sentAt);
@@ -74,7 +75,7 @@ class KafkaLatencyServiceTest {
     }
 
     @Test
-    @DisplayName("успешный расчет времени получения записи ченджером от продюсера")
+    @DisplayName("Успешный расчёт времени получения записи ченджером от продюсера")
     void testCalculateReceiveFromProducerLatencyOk() {
         ZoneId zone = ZoneId.of("Europe/Moscow");
         ZonedDateTime sentAt = ZonedDateTime.of(2026, 11, 18, 12, 0, 0, 0, zone);
@@ -95,7 +96,7 @@ class KafkaLatencyServiceTest {
     }
 
     @Test
-    @DisplayName("расчет времени от продюсера при отсутствии данных ченджера")
+    @DisplayName("Расчёт времени от продюсера при отсутствии данных ченджера")
     void testCalculateReceiveFromProducerLatencyNoChangerData() {
         when(changerRestClient.getLatestIoMsg("IN")).thenReturn(null);
 
@@ -108,7 +109,7 @@ class KafkaLatencyServiceTest {
     }
 
     @Test
-    @DisplayName("расчет времени от продюсера при отсутствии записи в адаптере")
+    @DisplayName("Расчёт времени от продюсера при отсутствии записи в адаптере")
     void testCalculateReceiveFromProducerLatencyNoAdapterData() {
         ZonedDateTime receivedAt = ZonedDateTime.now();
         ChangerIoMsgDto changerIn = new ChangerIoMsgDto(2L, 20L, "req-orphan", "KAFKA", "GRU", "IN", "162", receivedAt);

@@ -37,31 +37,27 @@ configurations {
 }
 
 dependencies {
-    // Spring Boot базовые стартеры
+    // Фреймворк (Spring Boot)
     implementation 'org.springframework.boot:spring-boot-starter-web'
     implementation 'org.springframework.boot:spring-boot-starter-validation'
-    implementation 'org.springframework.boot:spring-boot-starter-actuator'
 
-    // Метрики Prometheus (registry для Actuator, /actuator/prometheus)
-    implementation 'io.micrometer:micrometer-registry-prometheus'
-
-    // Трейсинг OpenTelemetry: Micrometer Tracing bridge + OTLP exporter в Grafana Tempo
-    implementation 'io.micrometer:micrometer-tracing-bridge-otel'
-    implementation 'io.opentelemetry:opentelemetry-exporter-otlp'
-
-    // MyBatis
+    // База данных и миграции
     implementation 'org.mybatis.spring.boot:mybatis-spring-boot-starter:3.0.4'
     implementation 'org.liquibase:liquibase-core'
+    implementation 'com.oracle.database.jdbc:ojdbc11'
 
     // Kafka
     implementation 'org.springframework.kafka:spring-kafka'
+
+    // Наблюдаемость (метрики, логи, трейсинг)
+    implementation 'org.springframework.boot:spring-boot-starter-actuator'
+    implementation 'io.micrometer:micrometer-registry-prometheus'
+    implementation 'io.micrometer:micrometer-tracing-bridge-otel'
+    implementation 'io.opentelemetry:opentelemetry-exporter-otlp'
+
+    // Утилиты
     implementation 'com.fasterxml.jackson.core:jackson-databind'
-
-    // Драйверы баз данных
-    implementation 'com.oracle.database.jdbc:ojdbc11'
     implementation 'org.jboss:jandex:3.2.3'
-
-    // Lombok
     compileOnly 'org.projectlombok:lombok'
     annotationProcessor 'org.projectlombok:lombok'
 

@@ -21,12 +21,13 @@ import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
+@DisplayName("Тесты AdapterEntityFactory")
 class AdapterEntityFactoryTest {
 
     private final AdapterEntityFactory factory = new AdapterEntityFactory();
 
     @Test
-    @DisplayName("создание сущности транзакции адаптера из kafka dto")
+    @DisplayName("Создание сущности транзакции адаптера из Kafka DTO")
     void testCreateTrans() {
         ProducerKafkaDto dto = new ProducerKafkaDto()
                 .setSystemId(MsgType.GRU)
@@ -44,7 +45,7 @@ class AdapterEntityFactoryTest {
     }
 
     @Test
-    @DisplayName("создание записи io_msgs")
+    @DisplayName("Создание записи io_msgs")
     void testCreateIoMsg() {
         AppAdapterIoMsgs msg = factory.createIoMsg(100L, Dir.IN, "{}", 161L);
 
@@ -57,7 +58,7 @@ class AdapterEntityFactoryTest {
     }
 
     @Test
-    @DisplayName("создание записи reject_tab из строки vista")
+    @DisplayName("Создание записи reject_tab из строки Vista")
     void testCreateRejectTabFromRow() {
         GruVistaTab row = new GruVistaTab()
                 .setId(10L)
@@ -78,7 +79,7 @@ class AdapterEntityFactoryTest {
     }
 
     @Test
-    @DisplayName("создание записи reject_tab из события с errorDto")
+    @DisplayName("Создание записи reject_tab из события с ErrorDto")
     void testCreateRejectTabFromEventWithErrorDto() {
         ConsumerEventDto event = new ConsumerEventDto()
                 .setEntityId(15L)
@@ -101,7 +102,7 @@ class AdapterEntityFactoryTest {
     }
 
     @Test
-    @DisplayName("создание ProducerKafkaDto с заданным requestId")
+    @DisplayName("Создание ProducerKafkaDto с заданным requestId")
     void testCreateProducerKafkaDtoWithRequestId() {
         GruVistaTab row = new GruVistaTab()
                 .setId(1L)
@@ -120,7 +121,7 @@ class AdapterEntityFactoryTest {
     }
 
     @Test
-    @DisplayName("создание ProducerKafkaDto со случайным requestId")
+    @DisplayName("Создание ProducerKafkaDto со случайным requestId")
     void testCreateProducerKafkaDtoRandomRequestId() {
         GruVistaTab row = new GruVistaTab().setId(2L).setSystemAccount("ACC2");
         ProducerKafkaDto dto = factory.createProducerKafkaDto(List.of(row));

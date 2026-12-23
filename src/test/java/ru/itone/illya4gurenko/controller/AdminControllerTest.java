@@ -20,6 +20,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+@DisplayName("Тесты AdminController")
 class AdminControllerTest {
 
     private final AppInitializer appInitializer = Mockito.mock(AppInitializer.class);
@@ -28,7 +29,7 @@ class AdminControllerTest {
     private final AdminController controller = new AdminController(appInitializer, transDao, latencyService);
 
     @Test
-    @DisplayName("получение статуса работы адаптера")
+    @DisplayName("Получение статуса работы адаптера")
     void testStatus() {
         when(appInitializer.isRunning()).thenReturn(true);
         when(appInitializer.getProducerCount()).thenReturn(2);
@@ -44,7 +45,7 @@ class AdminControllerTest {
     }
 
     @Test
-    @DisplayName("получение пустых метрик консьюмера")
+    @DisplayName("Получение пустых метрик консьюмера")
     void testMetricsWhenEmpty() {
         when(transDao.getMetrics()).thenReturn(null);
 
@@ -58,7 +59,7 @@ class AdminControllerTest {
     }
 
     @Test
-    @DisplayName("получение заполненных метрик консьюмера")
+    @DisplayName("Получение заполненных метрик консьюмера")
     void testMetricsWhenPopulated() {
         ConsumerMetricsResponse raw = new ConsumerMetricsResponse(
                 10,
@@ -84,7 +85,7 @@ class AdminControllerTest {
     }
 
     @Test
-    @DisplayName("перезапуск воркеров через контроллер")
+    @DisplayName("Перезапуск воркеров через контроллер")
     void testRestart() {
         ResponseEntity<AdminResponse> response = controller.restart();
 
@@ -95,7 +96,7 @@ class AdminControllerTest {
     }
 
     @Test
-    @DisplayName("остановка воркеров через контроллер")
+    @DisplayName("Остановка воркеров через контроллер")
     void testStopWorkers() {
         ResponseEntity<AdminResponse> response = controller.stopWorkers();
 
@@ -106,7 +107,7 @@ class AdminControllerTest {
     }
 
     @Test
-    @DisplayName("получение задержки доставки ответа от ченджера")
+    @DisplayName("Получение задержки доставки ответа от ченджера")
     void testLatencyFromChanger() {
         KafkaLatencyResponse expected = new KafkaLatencyResponse(
                 "CHANGER_TO_ADAPTER", "OK", "req-1", ZonedDateTime.now(), ZonedDateTime.now(), 25L
@@ -122,7 +123,7 @@ class AdminControllerTest {
     }
 
     @Test
-    @DisplayName("получение задержки доставки запроса от продюсера")
+    @DisplayName("Получение задержки доставки запроса от продюсера")
     void testLatencyFromProducer() {
         KafkaLatencyResponse expected = new KafkaLatencyResponse(
                 "PRODUCER_TO_CHANGER", "OK", "req-2", ZonedDateTime.now(), ZonedDateTime.now(), 15L

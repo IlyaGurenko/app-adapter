@@ -9,12 +9,10 @@ import org.mockito.Mockito;
 import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.transaction.TransactionStatus;
 import org.springframework.transaction.support.SimpleTransactionStatus;
-import org.springframework.transaction.support.TransactionCallback;
 import org.springframework.transaction.support.TransactionTemplate;
 import ru.itone.illya4gurenko.dao.AppAdapterTransDao;
 import ru.itone.illya4gurenko.dao.GruRejectDao;
 import ru.itone.illya4gurenko.dao.GruVistaDao;
-import ru.itone.illya4gurenko.dto.ConsumerEventDto;
 import ru.itone.illya4gurenko.dto.ConsumerKafkaDto;
 import ru.itone.illya4gurenko.dto.GruValidationResult;
 import ru.itone.illya4gurenko.entity.AppAdapterTrans;
@@ -27,11 +25,10 @@ import java.util.List;
 import java.util.function.Consumer;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
-import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
 
+@DisplayName("Тесты GruConsumerService")
 class GruConsumerServiceUnitTest {
 
     private final MapperUtils mapperUtils = Mockito.mock(MapperUtils.class);
@@ -67,7 +64,7 @@ class GruConsumerServiceUnitTest {
     }
 
     @Test
-    @DisplayName("пропуск некорректного json")
+    @DisplayName("Пропуск некорректного JSON")
     void testConsumeInvalidJson() {
         when(mapperUtils.tryMappingToConsumerKafkaDto("invalid")).thenReturn(null);
 
@@ -75,7 +72,7 @@ class GruConsumerServiceUnitTest {
     }
 
     @Test
-    @DisplayName("пропуск сообщения без requestId")
+    @DisplayName("Пропуск сообщения без requestId")
     void testConsumeMissingRequestId() {
         ConsumerKafkaDto dto = new ConsumerKafkaDto().setRequestId("");
         when(mapperUtils.tryMappingToConsumerKafkaDto("{}")).thenReturn(dto);
@@ -84,7 +81,7 @@ class GruConsumerServiceUnitTest {
     }
 
     @Test
-    @DisplayName("пропуск уже обработанного сообщения")
+    @DisplayName("Пропуск уже обработанного сообщения")
     void testConsumeAlreadyProcessed() {
         ConsumerKafkaDto dto = new ConsumerKafkaDto().setRequestId("req-done");
         when(mapperUtils.tryMappingToConsumerKafkaDto("json")).thenReturn(dto);
@@ -98,7 +95,7 @@ class GruConsumerServiceUnitTest {
     }
 
     @Test
-    @DisplayName("успешная обработка сообщения консьюмером")
+    @DisplayName("Успешная обработка сообщения консьюмером")
     void testConsumeNormalSuccess() {
         ConsumerKafkaDto dto = new ConsumerKafkaDto().setRequestId("req-ok").setStatus("SUCCESS");
         when(mapperUtils.tryMappingToConsumerKafkaDto("json-ok")).thenReturn(dto);
@@ -118,7 +115,7 @@ class GruConsumerServiceUnitTest {
     }
 
     @Test
-    @DisplayName("обработка сообщения при отсутствии транзакции в базе")
+    @DisplayName("Обработка сообщения при отсутствии транзакции в базе")
     void testConsumeTransNotFoundDirectValidation() {
         ConsumerKafkaDto dto = new ConsumerKafkaDto().setRequestId("req-orphan").setStatus("SUCCESS");
         when(mapperUtils.tryMappingToConsumerKafkaDto("json-orphan")).thenReturn(dto);

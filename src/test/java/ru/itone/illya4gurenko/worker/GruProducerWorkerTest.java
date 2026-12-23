@@ -7,13 +7,14 @@ import ru.itone.illya4gurenko.service.producer.GruProducerService;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 
+@DisplayName("Тесты GruProducerWorker")
 class GruProducerWorkerTest {
 
     private final GruProducerService producerService = Mockito.mock(GruProducerService.class);
     private final GruProducerWorker worker = new GruProducerWorker(producerService);
 
     @Test
-    @DisplayName("инициализация и остановка воркера продюсера")
+    @DisplayName("Инициализация и остановка воркера продюсера")
     void testInitAndStop() {
         worker.init("topic-out", 100, 1);
         worker.stop();

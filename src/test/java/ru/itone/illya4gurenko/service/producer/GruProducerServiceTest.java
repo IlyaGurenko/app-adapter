@@ -10,8 +10,6 @@ import org.springframework.test.util.ReflectionTestUtils;
 import ru.itone.illya4gurenko.dao.GruVistaDao;
 import ru.itone.illya4gurenko.dto.ProducerEventDto;
 import ru.itone.illya4gurenko.dto.ProducerKafkaDto;
-import ru.itone.illya4gurenko.entity.AppAdapterTrans;
-import ru.itone.illya4gurenko.entity.enums.FocStatus;
 import ru.itone.illya4gurenko.utils.AdapterEntityFactory;
 import ru.itone.illya4gurenko.utils.MapperUtils;
 
@@ -21,9 +19,9 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
 
+@DisplayName("Тесты GruProducerService")
 class GruProducerServiceTest {
 
     private final GruBatchingService batchingService = Mockito.mock(GruBatchingService.class);
@@ -53,7 +51,7 @@ class GruProducerServiceTest {
     }
 
     @Test
-    @DisplayName("пропуск отправки при пустом списке пакетов")
+    @DisplayName("Пропуск отправки при пустом списке пакетов")
     void testProduceEmptyList() {
         when(batchingService.batchAndUpdate(100, 10)).thenReturn(Collections.emptyList());
 
@@ -63,7 +61,7 @@ class GruProducerServiceTest {
     }
 
     @Test
-    @DisplayName("успешная отправка сформированных пакетов продюсером")
+    @DisplayName("Успешная отправка сформированных пакетов продюсером")
     void testProduceSuccessFlow() {
         ProducerEventDto event = new ProducerEventDto().setId(1L);
         ProducerKafkaDto dto = new ProducerKafkaDto().setRequestId("r1").setEvents(List.of(event));
@@ -77,7 +75,7 @@ class GruProducerServiceTest {
     }
 
     @Test
-    @DisplayName("обработка ошибки при отправке в kafka продюсером")
+    @DisplayName("Обработка ошибки при отправке в Kafka продюсером")
     void testProduceKafkaSendError() {
         ProducerEventDto event = new ProducerEventDto().setId(1L);
         ProducerKafkaDto dto = new ProducerKafkaDto().setRequestId("r1").setEvents(List.of(event));

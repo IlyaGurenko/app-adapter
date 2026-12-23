@@ -14,6 +14,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verify;
 
+@DisplayName("Тесты ConsumerStatusService")
 class ConsumerStatusServiceTest {
 
     private final AppAdapterTransDao transDao = Mockito.mock(AppAdapterTransDao.class);
@@ -22,7 +23,7 @@ class ConsumerStatusServiceTest {
     private final ConsumerStatusService statusService = new ConsumerStatusService(transDao, ioMsgsDao, adapterEntityFactory);
 
     @Test
-    @DisplayName("перевод транзакции в статус обработки консьюмером")
+    @DisplayName("Перевод транзакции в статус обработки консьюмером")
     void testStartProcessing() {
         AppAdapterTrans trans = new AppAdapterTrans().setId(1L).setRequestId("req-1");
 
@@ -36,7 +37,7 @@ class ConsumerStatusServiceTest {
     }
 
     @Test
-    @DisplayName("обновление финального статуса транзакции")
+    @DisplayName("Обновление финального статуса транзакции")
     void testUpdateFinalStatus() {
         AppAdapterTrans trans = new AppAdapterTrans().setId(2L).setRequestId("req-2");
 

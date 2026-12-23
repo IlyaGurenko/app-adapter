@@ -7,6 +7,7 @@ import org.springframework.kafka.core.ConsumerFactory;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 
+@DisplayName("Тесты AppKafkaConsumer")
 class AppKafkaConsumerTest {
 
     @SuppressWarnings("unchecked")
@@ -14,7 +15,7 @@ class AppKafkaConsumerTest {
     private final AppKafkaConsumer consumer = new AppKafkaConsumer(consumerFactory);
 
     @Test
-    @DisplayName("остановка незапущенного kafka консьюмера")
+    @DisplayName("Остановка незапущенного Kafka-консьюмера")
     void testStopWhenNotStarted() {
         assertDoesNotThrow(consumer::stop);
     }

@@ -8,16 +8,16 @@ import ru.itone.illya4gurenko.entity.enums.MsgType;
 import ru.itone.illya4gurenko.repository.AppAdapterConfigRepository;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+@DisplayName("Тесты AppAdapterConfigDao")
 class AppAdapterConfigDaoTest {
 
     private final AppAdapterConfigRepository repository = Mockito.mock(AppAdapterConfigRepository.class);
     private final AppAdapterConfigDao dao = new AppAdapterConfigDao(repository);
 
     @Test
-    @DisplayName("получение конфигурации по идентификатору системы")
+    @DisplayName("Получение конфигурации по идентификатору системы")
     void testGetBySystemId() {
         AppAdapterConfig config = new AppAdapterConfig().setSystemId(MsgType.GRU);
         when(repository.findBySystemId("GRU")).thenReturn(config);

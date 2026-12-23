@@ -15,6 +15,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 
+@DisplayName("Тесты KafkaProducerSender")
 class KafkaProducerSenderTest {
 
     @SuppressWarnings("unchecked")
@@ -22,7 +23,7 @@ class KafkaProducerSenderTest {
     private final KafkaProducerSender sender = new KafkaProducerSender(kafkaTemplate);
 
     @Test
-    @DisplayName("успешная отправка сообщения в топик kafka")
+    @DisplayName("Успешная отправка сообщения в топик Kafka")
     void testSendSuccess() {
         RecordMetadata metadata = new RecordMetadata(new TopicPartition("t1", 0), 0, 0, 0, 0, 0);
         SendResult<String, String> sendResult = new SendResult<>(null, metadata);
@@ -34,7 +35,7 @@ class KafkaProducerSenderTest {
     }
 
     @Test
-    @DisplayName("ошибка при отправке сообщения в топик kafka")
+    @DisplayName("Ошибка при отправке сообщения в топик Kafka")
     void testSendFailure() {
         CompletableFuture<SendResult<String, String>> future = new CompletableFuture<>();
         future.completeExceptionally(new RuntimeException("Delivery failed"));

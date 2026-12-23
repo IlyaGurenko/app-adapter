@@ -29,6 +29,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 
 @SpringBootTest
+@DisplayName("Тесты интеграции сервисов продюсера и консьюмера")
 class ServiceIntegrationTest {
 
     @MockBean
@@ -56,7 +57,7 @@ class ServiceIntegrationTest {
     private GruProducerService gruProducerService;
 
     @Test
-    @DisplayName("успешная обработка ответа консьюмером")
+    @DisplayName("Успешная обработка ответа консьюмером")
     void testConsumerSuccess() {
         AppAdapterTrans trans = new AppAdapterTrans()
                 .setRequestId("req-success")
@@ -91,7 +92,7 @@ class ServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("обработка ошибочного ответа консьюмером")
+    @DisplayName("Обработка ошибочного ответа консьюмером")
     void testConsumerError() {
         AppAdapterTrans trans = new AppAdapterTrans()
                 .setRequestId("req-error")
@@ -119,7 +120,7 @@ class ServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("успешная отправка пакета продюсером")
+    @DisplayName("Успешная отправка пакета продюсером")
     void testProducerSuccess() {
         GruVistaTab row = new GruVistaTab()
                 .setId(10L)
@@ -135,7 +136,7 @@ class ServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("обработка ошибки отправки продюсером")
+    @DisplayName("Обработка ошибки отправки продюсером")
     void testProducerError() {
         GruVistaTab row = new GruVistaTab()
                 .setId(20L)

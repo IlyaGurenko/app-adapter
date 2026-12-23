@@ -19,13 +19,13 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * фабричный компонент для создания сущностей бд и dto объектов адаптера.
+ * Фабричный компонент для создания сущностей БД и DTO-объектов адаптера.
  */
 @Component
 public class AdapterEntityFactory {
 
     /**
-     * создает новую запись транзакции при отправке батча сообщений.
+     * Создает новую запись транзакции для отправляемого батча сообщений.
      */
     public AppAdapterTrans createTrans(ProducerKafkaDto dto) {
         return new AppAdapterTrans()
@@ -37,7 +37,7 @@ public class AdapterEntityFactory {
     }
 
     /**
-     * создает запись журнала аудита ввода-вывода (IO_MSGS).
+     * Создает запись журнала аудита входящего или исходящего JSON-сообщения.
      */
     public AppAdapterIoMsgs createIoMsg(Long transId, Dir dir, String json, Long nodeId) {
         return new AppAdapterIoMsgs()
@@ -50,7 +50,7 @@ public class AdapterEntityFactory {
     }
 
     /**
-     * создает запись в таблице брака на основе отправленного события (при ошибке всей пачки).
+     * Создает запись отбраковки на основе отправленной строки при ошибке всей пачки.
      */
     public GruRejectTab createRejectTab(GruVistaTab row, String requestId, String errorMsg) {
         return new GruRejectTab()
@@ -66,7 +66,7 @@ public class AdapterEntityFactory {
     }
 
     /**
-     * создает запись в таблице брака на основе полученного ответа из кафки (при ошибке конкретной строки).
+     * Создает запись отбраковки на основе ошибочного события из ответа Kafka.
      */
     public GruRejectTab createRejectTab(ConsumerEventDto eventDto, GruVistaTab row, String requestId, String defaultErrorMsg) {
         String errorMsg = eventDto.getError() != null
@@ -94,7 +94,7 @@ public class AdapterEntityFactory {
     }
 
     /**
-     * создает исходящий корневой dto для отправки в kafka с заданным requestId на основе списка строк из бд.
+     * Создает исходящий корневой DTO для отправки в Kafka с заданным идентификатором запроса.
      */
     public ProducerKafkaDto createProducerKafkaDto(List<GruVistaTab> rows, String requestId) {
         List<ProducerEventDto> events = rows.stream()
@@ -111,14 +111,14 @@ public class AdapterEntityFactory {
     }
 
     /**
-     * создает исходящий корневой dto для отправки в kafka на основе списка строк из бд со случайным requestId.
+     * Создает исходящий корневой DTO для отправки в Kafka со случайно сгенерированным идентификатором запроса.
      */
     public ProducerKafkaDto createProducerKafkaDto(List<GruVistaTab> rows) {
         return createProducerKafkaDto(rows, UUID.randomUUID().toString());
     }
 
     /**
-     * преобразует одну строку сущности GruVistaTab в событие ProducerEventDto.
+     * Преобразует одну запись сущности GruVistaTab в DTO события исходящего пакета.
      */
     private ProducerEventDto toEventDto(GruVistaTab row) {
         return new ProducerEventDto()

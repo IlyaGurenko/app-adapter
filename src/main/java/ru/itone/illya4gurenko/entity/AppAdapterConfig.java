@@ -9,11 +9,12 @@ import ru.itone.illya4gurenko.entity.enums.MsgType;
 import java.time.LocalDateTime;
 
 /**
- * сущность таблицы конфигурации адаптера APP_ADAPTER_CONFIG.
+ * Сущность таблицы конфигурации адаптера APP_ADAPTER_CONFIG.
  */
 @Data
 @Accessors(chain = true)
 public class AppAdapterConfig {
+
     private Long id;
 
     private MsgType systemId;
@@ -33,5 +34,4 @@ public class AppAdapterConfig {
     private LocalDateTime insTs;
 
     private LocalDateTime updTs;
-
 }

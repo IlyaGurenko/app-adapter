@@ -6,12 +6,13 @@ import lombok.experimental.Accessors;
 import ru.itone.illya4gurenko.entity.enums.FocStatus;
 
 /**
- * dto отдельного события в ответе от кафки с результатом обработки строки.
+ * DTO отдельного события в ответе из Kafka с результатом обработки записи.
  */
 @Data
 @Accessors(chain = true)
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class ConsumerEventDto {
+
     private String entityValue;
     private Long entityId;
     private EventDataDto data;

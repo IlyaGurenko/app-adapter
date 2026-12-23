@@ -15,23 +15,24 @@ import java.util.Collections;
 import java.util.List;
 
 /**
- * слой доступа к бизнес-записям для обработки балансов (таблица GRU_VISTA_TAB).
+ * Слой доступа к бизнес-записям для обработки балансов в таблице GRU_VISTA_TAB.
  */
 @Component
 @RequiredArgsConstructor
 public class GruVistaDao {
+
     private final GruVistaTabRepository repository;
     private final SqlSessionFactory factory;
 
     /**
-     * выбирает порцию записей в статусе WAIT и блокирует их (FOR UPDATE SKIP LOCKED).
+     * Выбирает порцию записей в статусе WAIT с блокировкой строк для конкурентной обработки.
      */
     public List<GruVistaTab> fetchBatchForUpdate(int limit) {
         return repository.fetchBatchForUpdate(limit);
     }
 
     /**
-     * ищет записи по идентификатору пакета svfeLoadId (requestId).
+     * Ищет записи по идентификатору пакета svfeLoadId.
      */
     public List<GruVistaTab> findBySvfeLoadId(String svfeLoadId) {
         if (svfeLoadId == null || svfeLoadId.isBlank()) {
@@ -41,7 +42,7 @@ public class GruVistaDao {
     }
 
     /**
-     * пакетно обновляет статус обработки и проставляет svfeLoadId для переданного списка идентификаторов.
+     * Пакетно обновляет статус обработки и идентификатор пакета svfeLoadId для переданных записей.
      */
     public void updateBatchStatusAndSvfeLoadId(List<Long> ids, FocStatus newStatus, String svfeLoadId) {
         if (ids == null || ids.isEmpty()) {
@@ -51,10 +52,9 @@ public class GruVistaDao {
     }
 
     /**
-     * пакетно обновляет статус обработки для переданного списка идентификаторов записей.
+     * Пакетно обновляет статус обработки для переданного списка идентификаторов записей.
      */
     public void updateStatusByIds(List<Long> ids, FocStatus newStatus) {
-        // защита от вызова с пустым списком, чтобы не ломать sql-запрос IN ()
         if (ids == null || ids.isEmpty()) {
             return;
         }
@@ -62,14 +62,14 @@ public class GruVistaDao {
     }
 
     /**
-     * обновляет остатки балансов (старый и новый) и выставляет финальный статус записи.
+     * Обновляет остатки балансов и выставляет финальный статус для одной записи.
      */
     public void updateBalanceAndStatus(Long id, BigDecimal oldTBal, BigDecimal newTBal, FocStatus status) {
         repository.updateBalanceAndStatus(id, oldTBal, newTBal, status);
     }
 
     /**
-     * пакетно обновляет остатки балансов и финальные статусы (SUCCESS/ERROR) для списка записей за один JDBC-батч.
+     * Пакетно обновляет остатки балансов и финальные статусы списка записей за один JDBC-батч.
      */
     @Transactional
     public void finalUpdateGru(List<GruVistaTab> gruVistaTabs) {
@@ -101,8 +101,7 @@ public class GruVistaDao {
     }
 
     /**
-     * интеллектуально возвращает брошенные в IN_PROCESS записи обратно в статус WAIT
-     * (только если для них НЕТ активной транзакции в APP_ADAPTER_TRANS).
+     * Возвращает зависшие в статусе IN_PROCESS записи обратно в WAIT при отсутствии активной транзакции.
      */
     public int resetOrphanedStuckRecords() {
         return repository.resetOrphanedStuckRecords();

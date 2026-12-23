@@ -13,13 +13,8 @@ import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 
 /**
- * привязывает метрики kafka-клиентов к micrometer.
- * <p>
- * используется как post-processor в {@link org.springframework.kafka.core.DefaultKafkaProducerFactory}
- * и {@link org.springframework.kafka.core.DefaultKafkaConsumerFactory}: каждый созданный
- * producer/consumer регистрирует стандартные метрики kafka (в том числе
- * {@code kafka.producer.buffer.available.bytes} и {@code kafka.producer.buffer.total.bytes}).
- * </p>
+ * Компонент привязки стандартных метрик клиентов Apache Kafka к реестру Micrometer.
+ * Используется как постпроцессор фабрик продюсеров и консьюмеров и освобождает ресурсы при завершении приложения.
  */
 @Component
 @RequiredArgsConstructor
@@ -31,33 +26,33 @@ public class KafkaClientMetricsBinder {
     private final List<KafkaClientMetrics> binders = new CopyOnWriteArrayList<>();
 
     /**
-     * регистрирует метрики продюсера и возвращает его без изменений.
+     * Регистрирует метрики Kafka-продюсера и возвращает исходный экземпляр без изменений.
      */
     public <K, V> Producer<K, V> bindProducer(Producer<K, V> producer) {
         return bind(new KafkaClientMetrics(producer), producer);
     }
 
     /**
-     * регистрирует метрики консьюмера и возвращает его без изменений.
+     * Регистрирует метрики Kafka-консьюмера и возвращает исходный экземпляр без изменений.
      */
     public <K, V> Consumer<K, V> bindConsumer(Consumer<K, V> consumer) {
         return bind(new KafkaClientMetrics(consumer), consumer);
     }
 
     /**
-     * выполняет привязку метрик и запоминает binder для последующего закрытия.
+     * Привязывает набор метрик к реестру Micrometer и сохраняет биндер для последующего закрытия.
      */
     private <T> T bind(KafkaClientMetrics metrics, T client) {
         metrics.bindTo(meterRegistry);
         binders.add(metrics);
 
-        log.info("Kafka client metrics bound: {}", client.getClass().getSimpleName());
+        log.info("Bound Kafka client metrics: client={}", client.getClass().getSimpleName());
 
         return client;
     }
 
     /**
-     * отвязывает метрики при остановке контекста, чтобы не оставлять «висящие» серии.
+     * Отвязывает и закрывает все зарегистрированные метрики клиентов Kafka при остановке контекста.
      */
     @PreDestroy
     public void close() {
@@ -65,7 +60,7 @@ public class KafkaClientMetricsBinder {
             try {
                 metrics.close();
             } catch (Exception e) {
-                log.debug("Failed to close kafka client metrics", e);
+                log.debug("Failed to close Kafka client metrics", e);
             }
         }
 

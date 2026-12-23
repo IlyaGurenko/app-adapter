@@ -14,7 +14,7 @@ import ru.itone.illya4gurenko.entity.enums.FocStatus;
 import ru.itone.illya4gurenko.utils.AdapterEntityFactory;
 
 /**
- * сервис управления промежуточными и финальными статусами транзакций при обработке входящих ответов.
+ * Сервис управления промежуточными и финальными статусами транзакций при обработке ответов из Kafka.
  */
 @Service
 @RequiredArgsConstructor
@@ -26,7 +26,7 @@ public class ConsumerStatusService {
     private final AdapterEntityFactory adapterEntityFactory;
 
     /**
-     * переводит транзакцию в статус CONSUMER_IN_PROCESS и сохраняет входящее сырое сообщение в таблицу аудита.
+     * Переводит транзакцию в статус CONSUMER_IN_PROCESS и сохраняет входящее сообщение в таблицу аудита.
      */
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     public void startProcessing(AppAdapterTrans trans, String json, Long nodeId) {
@@ -38,14 +38,14 @@ public class ConsumerStatusService {
         AppAdapterIoMsgs ioMsg = adapterEntityFactory.createIoMsg(trans.getId(), Dir.IN, json, nodeId);
         ioMsgsDao.save(ioMsg);
 
-        log.info("transaction requestId={} moved to {} and IO msg saved",
+        log.debug("Moved transaction to processing and saved incoming IO message: requestId={}, status={}",
                 trans.getRequestId(),
                 FocStatus.CONSUMER_IN_PROCESS
         );
     }
 
     /**
-     * фиксирует финальный статус (SUCCESS/ERROR), код и описание завершения обработки транзакции.
+     * Фиксирует финальный статус, код и описание результата обработки транзакции.
      */
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     public void updateFinalStatus(AppAdapterTrans trans, FocStatus status, String respCode, String respDesc) {
@@ -54,6 +54,6 @@ public class ConsumerStatusService {
                 .setRespDesc(respDesc);
 
         transDao.updateStatus(trans);
-        log.info("transaction requestId={} finalized with status={}", trans.getRequestId(), status);
+        log.debug("Finalized transaction status: requestId={}, status={}", trans.getRequestId(), status);
     }
 }

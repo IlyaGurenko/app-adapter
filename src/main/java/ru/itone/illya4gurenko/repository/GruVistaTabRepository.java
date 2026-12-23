@@ -9,45 +9,45 @@ import java.math.BigDecimal;
 import java.util.List;
 
 /**
- * mybatis-репозиторий для работы с бизнес-данными балансов (GRU_VISTA_TAB).
+ * MyBatis-репозиторий для работы с бизнес-записями балансов в таблице GRU_VISTA_TAB.
  */
 @Mapper
 public interface GruVistaTabRepository {
 
     /**
-     * сохраняет новую запись баланса.
+     * Сохраняет новую запись баланса.
      */
     void save(GruVistaTab vistaTab);
 
     /**
-     * возвращает все записи балансов.
+     * Возвращает список всех записей балансов.
      */
     List<GruVistaTab> findAll();
 
     /**
-     * блокирует и возвращает порцию записей со статусом WAIT с учетом расписания INTIME/IMMEDIATE.
+     * Блокирует и возвращает порцию записей со статусом WAIT с учетом регламента обработки.
      */
     List<GruVistaTab> fetchBatchForUpdate(@Param("limit") int limit);
 
     /**
-     * ищет записи по идентификатору пакета svfeLoadId (requestId).
+     * Ищет записи по идентификатору пакета svfeLoadId.
      */
     List<GruVistaTab> findBySvfeLoadId(@Param("svfeLoadId") String svfeLoadId);
 
     /**
-     * массово переводит записи по их id в новый статус и проставляет svfeLoadId.
+     * Массово обновляет статус и идентификатор пакета svfeLoadId для указанных записей.
      */
     void updateBatchStatusAndSvfeLoadId(@Param("ids") List<Long> ids,
                                         @Param("newStatus") FocStatus newStatus,
                                         @Param("svfeLoadId") String svfeLoadId);
 
     /**
-     * массово переводит записи по их id в новый статус.
+     * Массово переводит записи по их идентификаторам в новый статус обработки.
      */
     void updateStatusByIds(@Param("ids") List<Long> ids, @Param("newStatus") FocStatus newStatus);
 
     /**
-     * обновляет остатки и устанавливает финальный статус (SUCCESS/ERROR) для конкретной записи.
+     * Обновляет остатки балансов и выставляет финальный статус для конкретной записи.
      */
     void updateBalanceAndStatus(@Param("id") Long id,
                                 @Param("oldTBal") BigDecimal oldTBal,
@@ -55,8 +55,7 @@ public interface GruVistaTabRepository {
                                 @Param("status") FocStatus status);
 
     /**
-     * интеллектуально возвращает брошенные в IN_PROCESS записи обратно в статус WAIT
-     * (только если для них НЕТ активной транзакции в APP_ADAPTER_TRANS).
+     * Возвращает зависшие в статусе IN_PROCESS записи обратно в WAIT при отсутствии активной транзакции.
      */
     int resetOrphanedStuckRecords();
 }

@@ -6,15 +6,16 @@ import ru.itone.illya4gurenko.entity.AppAdapterConfig;
 import ru.itone.illya4gurenko.repository.AppAdapterConfigRepository;
 
 /**
- * слой доступа к конфигурации адаптера (таблица APP_ADAPTER_CONFIG).
+ * Слой доступа к конфигурации адаптера в таблице APP_ADAPTER_CONFIG.
  */
 @Component
 @RequiredArgsConstructor
 public class AppAdapterConfigDao {
+
     private final AppAdapterConfigRepository repository;
 
     /**
-     * загружает конфигурационные параметры по идентификатору системы.
+     * Загружает конфигурацию адаптера по идентификатору системы.
      */
     public AppAdapterConfig getBySystemId(String systemId) {
         return repository.findBySystemId(systemId);

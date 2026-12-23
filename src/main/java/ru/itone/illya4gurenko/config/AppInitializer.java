@@ -21,7 +21,7 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /**
- * компонент инициализации жизненного цикла адаптера: загружает конфигурацию из бд и стартует пулы воркеров.
+ * Компонент управления жизненным циклом адаптера, загружающий конфигурацию из БД и управляющий пулами воркеров.
  */
 @Component
 @RequiredArgsConstructor
@@ -53,7 +53,7 @@ public class AppInitializer implements CommandLineRunner {
     private volatile boolean running = false;
 
     /**
-     * автоматически запускается при старте spring boot приложения.
+     * Запускает рабочие потоки автоматически после старта контекста Spring Boot.
      */
     @Override
     public void run(String... args) {
@@ -61,7 +61,7 @@ public class AppInitializer implements CommandLineRunner {
     }
 
     /**
-     * читает актуальный APP_ADAPTER_CONFIG и запускает воркеры продюсеров и консьюмеров.
+     * Загружает актуальную конфигурацию из APP_ADAPTER_CONFIG и запускает воркеры продюсеров и консьюмеров.
      */
     public void startWorkers() {
         synchronized (lifecycleMonitor) {
@@ -70,17 +70,17 @@ public class AppInitializer implements CommandLineRunner {
     }
 
     /**
-     * перезапускает все воркеры с перечитыванием параметров из бд.
+     * Перезапускает все воркеры с повторной загрузкой конфигурации из БД.
      */
     public void restartWorkers() {
         synchronized (lifecycleMonitor) {
-            log.info("Restarting app-adapter workers...");
+            log.info("Restarting app-adapter workers");
 
             stopWorkersInternal();
             startWorkersInternal();
 
             log.info(
-                    "App-adapter workers restarted. Producers={}, Consumers={}",
+                    "App-adapter workers restarted: producers={}, consumers={}",
                     producers.size(),
                     consumers.size()
             );
@@ -88,7 +88,7 @@ public class AppInitializer implements CommandLineRunner {
     }
 
     /**
-     * останавливает только рабочие потоки продюсеров и консьюмеров без остановки веб-сервиса.
+     * Останавливает рабочие потоки продюсеров и консьюмеров без остановки веб-сервиса.
      */
     public void stopWorkers() {
         synchronized (lifecycleMonitor) {
@@ -97,7 +97,7 @@ public class AppInitializer implements CommandLineRunner {
     }
 
     /**
-     * внутренний метод загрузки настроек и старта пулов потоков.
+     * Выполняет загрузку конфигурации адаптера и инициализацию пулов воркеров.
      */
     private void startWorkersInternal() {
         if (running) {
@@ -105,7 +105,7 @@ public class AppInitializer implements CommandLineRunner {
             return;
         }
 
-        log.info("Loading APP_ADAPTER_CONFIG for systemId={}", SYSTEM_ID);
+        log.info("Loading APP_ADAPTER_CONFIG: systemId={}", SYSTEM_ID);
 
         AppAdapterConfig config = configDao.getBySystemId(SYSTEM_ID);
 
@@ -116,7 +116,7 @@ public class AppInitializer implements CommandLineRunner {
         }
 
         log.info(
-                "APP_ADAPTER_CONFIG loaded: topicIn={}, statusIn={}, topicOut={}, statusOut={}",
+                "Loaded APP_ADAPTER_CONFIG: topicIn={}, statusIn={}, topicOut={}, statusOut={}",
                 config.getTopicIn(),
                 config.getStatusIn(),
                 config.getTopicOut(),
@@ -130,14 +130,14 @@ public class AppInitializer implements CommandLineRunner {
             running = !producers.isEmpty() || !consumers.isEmpty();
 
             log.info(
-                    "Workers initialized. running={}, producers={}, consumers={}",
+                    "Workers initialized: running={}, producers={}, consumers={}",
                     running,
                     producers.size(),
                     consumers.size()
             );
 
         } catch (Exception e) {
-            log.error("Error starting workers", e);
+            log.error("Failed to start workers", e);
 
             stopWorkersInternal();
 
@@ -149,31 +149,26 @@ public class AppInitializer implements CommandLineRunner {
     }
 
     /**
-     * инициализирует и запускает пул потоков продюсера для выгрузки данных.
+     * Инициализирует и запускает пул потоков продюсеров для отправки батчей в Kafka.
      */
     private void initProducers(AppAdapterConfig config) {
         if (!Long.valueOf(1L).equals(config.getStatusOut())) {
-            log.warn("Producer disabled by APP_ADAPTER_CONFIG STATUS_OUT={}",
-                    config.getStatusOut());
+            log.warn("Producer disabled by config: statusOut={}", config.getStatusOut());
             return;
         }
 
         if (config.getTopicOut() == null || config.getTopicOut().isBlank()) {
-            log.warn("Producer TOPIC_OUT is empty. Producer will not be started");
+            log.warn("Producer topicOut is empty, skipping producer startup");
             return;
         }
 
         if (producerPoolSize <= 0) {
-            log.warn("Producer pool size is {}. Producer will not be started",
+            log.warn("Producer pool size is non-positive, skipping producer startup: poolSize={}",
                     producerPoolSize);
             return;
         }
 
-        log.info(
-                "Initializing {} producer(s) for topic {}",
-                producerPoolSize,
-                config.getTopicOut()
-        );
+        log.info("Initializing producers: count={}, topic={}", producerPoolSize, config.getTopicOut());
 
         AtomicInteger threadCounter = new AtomicInteger();
 
@@ -209,31 +204,26 @@ public class AppInitializer implements CommandLineRunner {
     }
 
     /**
-     * инициализирует и стартует контейнеры консьюмеров для чтения ответов.
+     * Инициализирует и запускает контейнеры Kafka-консьюмеров для чтения ответов.
      */
     private void initConsumers(AppAdapterConfig config) {
         if (!Long.valueOf(1L).equals(config.getStatusIn())) {
-            log.warn("Consumer disabled by APP_ADAPTER_CONFIG STATUS_IN={}",
-                    config.getStatusIn());
+            log.warn("Consumer disabled by config: statusIn={}", config.getStatusIn());
             return;
         }
 
         if (config.getTopicIn() == null || config.getTopicIn().isBlank()) {
-            log.warn("Consumer TOPIC_IN is empty. Consumer will not be started");
+            log.warn("Consumer topicIn is empty, skipping consumer startup");
             return;
         }
 
         if (consumerPoolSize <= 0) {
-            log.warn("Consumer pool size is {}. Consumer will not be started",
+            log.warn("Consumer pool size is non-positive, skipping consumer startup: poolSize={}",
                     consumerPoolSize);
             return;
         }
 
-        log.info(
-                "Initializing {} consumer(s) for topic {}",
-                consumerPoolSize,
-                config.getTopicIn()
-        );
+        log.info("Initializing consumers: count={}, topic={}", consumerPoolSize, config.getTopicIn());
 
         for (int i = 0; i < consumerPoolSize; i++) {
             AppKafkaConsumer consumer =
@@ -250,20 +240,16 @@ public class AppInitializer implements CommandLineRunner {
     }
 
     /**
-     * выполняет безопасную остановку всех запущенных воркеров и пула потоков продюсера.
+     * Выполняет безопасную остановку всех запущенных воркеров и пула потоков продюсера.
      */
     private void stopWorkersInternal() {
-        log.info(
-                "Stopping workers. Producers={}, Consumers={}",
-                producers.size(),
-                consumers.size()
-        );
+        log.info("Stopping workers: producers={}, consumers={}", producers.size(), consumers.size());
 
         for (GruProducerWorker producer : producers) {
             try {
                 producer.stop();
             } catch (Exception e) {
-                log.error("Error stopping producer", e);
+                log.error("Failed to stop producer", e);
             }
         }
 
@@ -276,7 +262,7 @@ public class AppInitializer implements CommandLineRunner {
                 }
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
-                log.warn("Interrupted while waiting for producer executor shutdown");
+                log.warn("Interrupted while waiting for producer executor shutdown", e);
             }
 
             producerExecutor = null;
@@ -286,7 +272,7 @@ public class AppInitializer implements CommandLineRunner {
             try {
                 consumer.stop();
             } catch (Exception e) {
-                log.error("Error stopping consumer", e);
+                log.error("Failed to stop consumer", e);
             }
         }
 
@@ -299,21 +285,21 @@ public class AppInitializer implements CommandLineRunner {
     }
 
     /**
-     * возвращает признак работы сервисов отправки и чтения.
+     * Возвращает признак активности сервисов отправки и чтения сообщений.
      */
     public boolean conscientiousRunningCheck() {
         return running;
     }
 
     /**
-     * возвращает признак запущенного состояния.
+     * Возвращает признак запущенного состояния воркеров адаптера.
      */
     public boolean isRunning() {
         return running;
     }
 
     /**
-     * возвращает количество активных продюсеров.
+     * Возвращает количество активных воркеров продюсера.
      */
     public int getProducerCount() {
         synchronized (lifecycleMonitor) {
@@ -322,7 +308,7 @@ public class AppInitializer implements CommandLineRunner {
     }
 
     /**
-     * возвращает количество активных консьюмеров.
+     * Возвращает количество активных воркеров консьюмера.
      */
     public int getConsumerCount() {
         synchronized (lifecycleMonitor) {
@@ -331,12 +317,12 @@ public class AppInitializer implements CommandLineRunner {
     }
 
     /**
-     * корректно глушит воркеры при выгрузке spring-контекста (@PreDestroy).
+     * Корректно останавливает воркеры при завершении контекста Spring.
      */
     @PreDestroy
     public void shutdown() {
         synchronized (lifecycleMonitor) {
-            log.info("AppInitializer @PreDestroy invoked");
+            log.info("AppInitializer shutdown invoked");
             stopWorkersInternal();
         }
     }

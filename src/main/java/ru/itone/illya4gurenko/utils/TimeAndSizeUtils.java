@@ -1,57 +1,60 @@
 package ru.itone.illya4gurenko.utils;
 
 /**
- * утилитный класс для удобного перевода единиц памяти (байт) и времени (миллисекунд).
+ * Утилитный класс для перевода единиц объема памяти в байты и интервалов времени в миллисекунды.
  */
 public final class TimeAndSizeUtils {
 
+    /**
+     * Запрещает создание экземпляров утилитного класса.
+     */
     private TimeAndSizeUtils() {
     }
 
     /**
-     * переводит значение в килобайты (байты).
+     * Переводит значение из килобайт в байты.
      */
     public static long kb(long value) {
         return value * 1024L;
     }
 
     /**
-     * переводит значение в мегабайты (байты).
+     * Переводит значение из мегабайт в байты.
      */
     public static long mb(long value) {
         return kb(value) * 1024L;
     }
 
     /**
-     * переводит значение в гигабайты (байты).
+     * Переводит значение из гигабайт в байты.
      */
     public static long gb(long value) {
         return mb(value) * 1024L;
     }
 
     /**
-     * переводит секунды в миллисекунды.
+     * Переводит секунды в миллисекунды.
      */
     public static long seconds(long value) {
         return value * 1_000L;
     }
 
     /**
-     * переводит минуты в миллисекунды.
+     * Переводит минуты в миллисекунды.
      */
     public static long minutes(long value) {
         return seconds(value * 60L);
     }
 
     /**
-     * переводит часы в миллисекунды.
+     * Переводит часы в миллисекунды.
      */
     public static long hours(long value) {
         return minutes(value * 60L);
     }
 
     /**
-     * переводит дни в миллисекунды.
+     * Переводит дни в миллисекунды.
      */
     public static long days(long value) {
         return hours(value * 24L);

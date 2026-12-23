@@ -16,8 +16,7 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * сервис выборки большой пачки записей из бд, разбивки на подпачки по 100 штук
- * и перевода их в статус IN_PROCESS с фиксацией уникального requestId в SVFE_LOAD_ID.
+ * Сервис выборки записей из БД, разбиения их на подпачки и перевода в статус IN_PROCESS.
  */
 @Service
 @RequiredArgsConstructor
@@ -27,10 +26,7 @@ public class GruBatchingService {
     private final AdapterEntityFactory adapterEntityFactory;
 
     /**
-     * изолированно блокирует большую порцию записей в бд (до fetchLimit),
-     * нарезает их на подпачки по chunkSize (100 штук),
-     * для каждой пачки генерирует свой уникальный requestId, проставляет его в SVFE_LOAD_ID
-     * и переводит записи в статус IN_PROCESS.
+     * Выбирает и блокирует порцию записей, нарезает их на подпачки с уникальным requestId и переводит в статус IN_PROCESS.
      */
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     public List<ProducerKafkaDto> batchAndUpdate(int fetchLimit, int chunkSize) {

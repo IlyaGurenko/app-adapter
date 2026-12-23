@@ -8,23 +8,23 @@ import ru.itone.illya4gurenko.entity.enums.Dir;
 import java.util.List;
 
 /**
- * mybatis-репозиторий для аудита сообщений ввода-вывода (APP_ADAPTER_IO_MSGS).
+ * MyBatis-репозиторий для таблицы аудита сообщений ввода-вывода APP_ADAPTER_IO_MSGS.
  */
 @Mapper
 public interface AppAdapterIoMsgsRepository {
 
     /**
-     * сохраняет запись входящего или исходящего json-сообщения.
+     * Сохраняет запись входящего или исходящего JSON-сообщения.
      */
     void save(AppAdapterIoMsgs ioMsgs);
 
     /**
-     * возвращает полный список записей аудита сообщений.
+     * Возвращает полный список записей аудита сообщений.
      */
     List<AppAdapterIoMsgs> findAll();
 
     /**
-     * ищет запись аудита по requestId транзакции и направлению сообщения (IN / OUT).
+     * Ищет запись аудита по идентификатору запроса и направлению сообщения.
      */
     AppAdapterIoMsgs findByRequestIdAndDir(@Param("requestId") String requestId,
                                            @Param("dir") Dir dir);

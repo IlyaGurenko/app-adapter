@@ -18,11 +18,8 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * Загружает настройки из sys-config-server и добавляет их в Environment
- * с НИЗШИМ приоритетом: переменные окружения и локальные конфиги перекрывают значения из Git.
- *
- * Активация: SYS_CONFIG_ENABLED=true или задан SYS_CONFIG_SERVER_URL.
- * Отключение: SYS_CONFIG_ENABLED=false (поведение как до интеграции).
+ * Постпроцессор окружения Spring Boot, загружающий конфигурацию из sys-config-server.
+ * Переменные окружения имеют более высокий приоритет и перекрывают значения из удаленного хранилища.
  */
 public class ConfigServerEnvironmentPostProcessor implements EnvironmentPostProcessor {
 
@@ -36,6 +33,9 @@ public class ConfigServerEnvironmentPostProcessor implements EnvironmentPostProc
             .connectTimeout(Duration.ofSeconds(3))
             .build();
 
+    /**
+     * Загружает свойства приложения из sys-config-server и регистрирует их в окружении Spring.
+     */
     @Override
     public void postProcessEnvironment(ConfigurableEnvironment environment, SpringApplication application) {
         String explicitUrl = setting(environment, "SYS_CONFIG_SERVER_URL", null);
@@ -44,7 +44,7 @@ public class ConfigServerEnvironmentPostProcessor implements EnvironmentPostProc
                 && (explicitUrl != null || enabledByFlag);
 
         if (!enabled) {
-            log.info("sys-config-server disabled (SYS_CONFIG_ENABLED/SYS_CONFIG_SERVER_URL not set), using local configuration");
+            log.info("Config server is disabled, using local configuration");
             return;
         }
 
@@ -59,26 +59,29 @@ public class ConfigServerEnvironmentPostProcessor implements EnvironmentPostProc
         try {
             Map<String, Object> properties = fetch(url, retries, delayMs);
             if (properties.isEmpty()) {
-                log.warn("sys-config-server returned no properties for application '{}' profile '{}'", app, profile);
+                log.warn("Config server returned no properties: application={}, profile={}", app, profile);
             } else {
                 MapPropertySource source = new MapPropertySource(PROPERTY_SOURCE_NAME, properties);
-                // Приоритет: env > sys-config-server > локальные конфиги.
                 if (environment.getPropertySources().contains("systemEnvironment")) {
                     environment.getPropertySources().addAfter("systemEnvironment", source);
                 } else {
                     environment.getPropertySources().addFirst(source);
                 }
-                log.info("Loaded {} properties from {} (application={}, profile={})",
+                log.info("Loaded config properties from config server: count={}, url={}, application={}, profile={}",
                         properties.size(), url, app, profile);
             }
         } catch (Exception e) {
             if (failFast) {
                 throw new IllegalStateException("Failed to load configuration from " + url, e);
             }
-            log.error("Failed to load configuration from {}. Continuing with local configuration", url, e);
+            log.error("Failed to load configuration from config server, continuing with local configuration: url={}",
+                    url, e);
         }
     }
 
+    /**
+     * Выполняет загрузку конфигурации с заданным числом повторных попыток и задержкой между ними.
+     */
     private Map<String, Object> fetch(String url, int retries, long delayMs) throws Exception {
         Exception last = null;
         for (int attempt = 1; attempt <= retries; attempt++) {
@@ -86,7 +89,8 @@ public class ConfigServerEnvironmentPostProcessor implements EnvironmentPostProc
                 return fetchOnce(url);
             } catch (Exception e) {
                 last = e;
-                log.warn("Attempt {}/{} to load config from {} failed: {}", attempt, retries, url, e.toString());
+                log.warn("Config fetch attempt failed: attempt={}/{}, url={}, error={}",
+                        attempt, retries, url, e.toString());
                 if (attempt < retries && delayMs > 0) {
                     Thread.sleep(delayMs);
                 }
@@ -95,6 +99,9 @@ public class ConfigServerEnvironmentPostProcessor implements EnvironmentPostProc
         throw last != null ? last : new IllegalStateException("Failed to fetch config: " + url);
     }
 
+    /**
+     * Выполняет один HTTP-запрос к sys-config-server и разбирает карту свойств из JSON-ответа.
+     */
     private Map<String, Object> fetchOnce(String url) throws Exception {
         HttpRequest request = HttpRequest.newBuilder(URI.create(url))
                 .timeout(Duration.ofSeconds(5))
@@ -119,10 +126,16 @@ public class ConfigServerEnvironmentPostProcessor implements EnvironmentPostProc
         return result;
     }
 
+    /**
+     * Проверяет, задано ли строковое значение как логическое false.
+     */
     private static boolean isFalse(String value) {
         return value != null && "false".equalsIgnoreCase(value.trim());
     }
 
+    /**
+     * Читает строковую настройку из переменных окружения или Spring Environment с подстановкой значения по умолчанию.
+     */
     private static String setting(ConfigurableEnvironment environment, String name, String defaultValue) {
         String value = System.getenv(name);
         if (value == null) {
@@ -134,6 +147,9 @@ public class ConfigServerEnvironmentPostProcessor implements EnvironmentPostProc
         return value.trim();
     }
 
+    /**
+     * Читает целочисленную настройку из окружения с возвратом значения по умолчанию при ошибке парсинга.
+     */
     private static int intSetting(ConfigurableEnvironment environment, String name, int defaultValue) {
         String value = setting(environment, name, null);
         try {
@@ -143,6 +159,9 @@ public class ConfigServerEnvironmentPostProcessor implements EnvironmentPostProc
         }
     }
 
+    /**
+     * Читает длинную целочисленную настройку из окружения с возвратом значения по умолчанию при ошибке парсинга.
+     */
     private static long longSetting(ConfigurableEnvironment environment, String name, long defaultValue) {
         String value = setting(environment, name, null);
         try {
@@ -152,6 +171,9 @@ public class ConfigServerEnvironmentPostProcessor implements EnvironmentPostProc
         }
     }
 
+    /**
+     * Удаляет завершающий символ слеша из базового URL, если он присутствует.
+     */
     private static String stripTrailingSlash(String value) {
         return value.endsWith("/") ? value.substring(0, value.length() - 1) : value;
     }

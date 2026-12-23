@@ -6,8 +6,10 @@ import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.kafka.support.SendResult;
 import org.springframework.stereotype.Component;
 
+import java.util.concurrent.TimeUnit;
+
 /**
- * низкоуровневый компонент для синхронной отправки строковых сообщений в kafka с логированием смещения.
+ * Компонент синхронной отправки строковых сообщений в Apache Kafka с ожиданием подтверждения доставки.
  */
 @Component
 @RequiredArgsConstructor
@@ -17,19 +19,20 @@ public class KafkaProducerSender {
     private final KafkaTemplate<String, String> kafkaTemplate;
 
     /**
-     * отправляет сообщение в указанный топик kafka и ожидает подтверждения доставки.
+     * Отправляет сообщение в указанный топик Kafka и ожидает подтверждения от брокера в пределах таймаута.
      */
     public void send(String topic, String key, String payload) {
         try {
             SendResult<String, String> res = kafkaTemplate.send(topic, key, payload)
-                    .get(5, java.util.concurrent.TimeUnit.SECONDS);
-            log.info("Success produce in kafka topic: {}, partition: {}, offset: {}",
-                    topic, res.getRecordMetadata().partition(), res.getRecordMetadata().offset());
+                    .get(5, TimeUnit.SECONDS);
+            log.debug("Produced Kafka record: topic={}, partition={}, offset={}, key={}",
+                    topic, res.getRecordMetadata().partition(), res.getRecordMetadata().offset(), key);
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
+            log.warn("Interrupted while sending Kafka record: topic={}, key={}", topic, key, e);
             throw new RuntimeException("Kafka thread interrupted", e);
         } catch (Exception e) {
-            log.error("Error sending to topic {}", topic, e);
+            log.error("Failed to send Kafka record: topic={}, key={}", topic, key, e);
             throw new RuntimeException(e.getMessage(), e);
         }
     }

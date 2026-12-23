@@ -19,8 +19,8 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * сервис чистой бизнес-валидации ответа от kafka без прямого обращения к бд.
- * Формирует итоговые списки сущностей для пакетного обновления и отбраковки в GruConsumerService.
+ * Сервис бизнес-валидации входящего ответа из Kafka без прямого обращения к БД.
+ * Формирует списки сущностей для пакетного обновления и отбраковки записей.
  */
 @Service
 @RequiredArgsConstructor
@@ -33,8 +33,7 @@ public class GruValidateService {
     private final MeterRegistry meterRegistry;
 
     /**
-     * сопоставляет отправленные строки из бд с полученным ответом от kafka через удаление из мапы (map.remove).
-     * Возвращает готовые списки записей для обновления GRU_VISTA_TAB и вставки в GRU_REJECT_TAB.
+     * Сопоставляет отправленные строки из БД с событиями ответа из Kafka и формирует списки обновления и отбраковки.
      */
     public GruValidationResult validate(ConsumerKafkaDto consumerDto, List<GruVistaTab> sentRows) {
         if (consumerDto == null || sentRows == null || sentRows.isEmpty()) {
@@ -44,7 +43,7 @@ public class GruValidateService {
         String requestId = consumerDto.getRequestId();
 
         if ("ERROR".equalsIgnoreCase(consumerDto.getStatus()) || consumerDto.getEvents() == null) {
-            log.warn("All batch with status ERROR. RequestId={}", requestId);
+            log.warn("Received batch-level ERROR response: requestId={}", requestId);
             String errorReason = consumerDto.getError() != null
                     ? consumerDto.getError().getMessage()
                     : "Общая ошибка пачки";
@@ -64,7 +63,8 @@ public class GruValidateService {
             GruVistaTab row = remainingSentRows.remove(entityId);
 
             if (row == null) {
-                log.warn("Unexpected or duplicate ENTITY_ID={} in response for requestId={}", entityId, requestId);
+                log.warn("Unexpected or duplicate entityId in Kafka response: entityId={}, requestId={}",
+                        entityId, requestId);
                 continue;
             }
 
@@ -75,9 +75,8 @@ public class GruValidateService {
             }
         }
 
-        // проверка полноты пачки: если в мапе остались записи, часть отправленных строк не вернулась -> брак всей пачки по ТЗ
         if (!remainingSentRows.isEmpty()) {
-            log.error("Not all ENTITY_IDs received for requestId={}. Missing IDs: {}",
+            log.error("Incomplete Kafka response, missing entityIds: requestId={}, missingIds={}",
                     requestId, remainingSentRows.keySet());
             return rejectEntireBatch(sentRows, requestId, "Not all rows returned in response", "missing_rows");
         }
@@ -88,8 +87,7 @@ public class GruValidateService {
     }
 
     /**
-     * создает новый экземпляр GruVistaTab для обновления в бд, не мутируя исходную сущность sentRows
-     * (чтобы сохранить исходные данные на случай отбраковки всей пачки в конце проверки).
+     * Создает копию записи GruVistaTab с обновленными остатками и статусом без изменения исходной сущности.
      */
     private GruVistaTab buildUpdatedRow(GruVistaTab originalRow, ConsumerEventDto event) {
         if (FocStatus.SUCCESS.equals(event.getStatus())) {
@@ -109,7 +107,7 @@ public class GruValidateService {
     }
 
     /**
-     * формирует списки отбраковки целиком для всей пачки отправленных записей с указанием причины.
+     * Формирует списки обновления и отбраковки для всей пачки отправленных записей с указанием причины ошибки.
      */
     private GruValidationResult rejectEntireBatch(List<GruVistaTab> sentRows, String requestId, String reason,
                                                   String reasonTag) {
@@ -131,11 +129,7 @@ public class GruValidateService {
     }
 
     /**
-     * учитывает количество отбракованных записей по ограниченному набору причин.
-     * <p>
-     * тег {@code reason} намеренно фиксированный ({@code batch_error}, {@code missing_rows},
-     * {@code event_error}), чтобы не плодить кардинальность из текстов ошибок.
-     * </p>
+     * Учитывает количество отбракованных записей в метрике с фиксированным тегом причины.
      */
     private void countRejects(String reason, int count) {
         if (count <= 0) {

@@ -8,7 +8,7 @@ import ru.itone.illya4gurenko.entity.enums.MsgType;
 import java.time.LocalDateTime;
 
 /**
- * сущность таблицы аудита входящих и исходящих сырых json-сообщений APP_ADAPTER_IO_MSGS.
+ * Сущность таблицы аудита входящих и исходящих JSON-сообщений APP_ADAPTER_IO_MSGS.
  */
 @Data
 @Accessors(chain = true)
@@ -25,5 +25,4 @@ public class AppAdapterIoMsgs {
     private LocalDateTime insTs;
 
     private Long nodeId;
-
 }

@@ -9,7 +9,7 @@ import ru.itone.illya4gurenko.service.producer.GruProducerService;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
- * фоновый рабочий поток, выполняющий непрерывный цикл выгрузки данных и отправки в kafka.
+ * Фоновый рабочий поток, выполняющий непрерывный цикл выгрузки записей из БД и отправки их в Kafka.
  */
 @Component
 @Scope("prototype")
@@ -26,7 +26,7 @@ public class GruProducerWorker implements Runnable {
     private int producerId;
 
     /**
-     * инициализирует воркер целевым топиком, временем паузы между батчами и порядковым номером.
+     * Инициализирует воркер целевым топиком, интервалом паузы и порядковым номером.
      */
     public void init(String topicOut, long delay, int producerId) {
         this.topicOut = topicOut;
@@ -35,47 +35,48 @@ public class GruProducerWorker implements Runnable {
     }
 
     /**
-     * основной цикл работы потока: опрос бд, отправка в кафку и засыпание при отсутствии данных или сбое.
+     * Выполняет цикл опроса БД и отправки сообщений в Kafka с паузой при отсутствии данных или сбое.
      */
     @Override
     public void run() {
-        log.info("producer [{}] started for topic: {}", producerId, topicOut);
+        log.info("Producer worker started: producerId={}, topic={}", producerId, topicOut);
 
         while (isActive.get()) {
             try {
                 boolean hasProcessedData = gruProducerService.produce(topicOut);
 
                 if (!hasProcessedData) {
-                    log.warn("producer [{}] found NO records or error occurred. Sleeping for {} ms...", producerId, delay);
+                    log.debug("Producer worker idle, sleeping: producerId={}, delayMs={}", producerId, delay);
                     Thread.sleep(delay);
                 }
 
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
-                log.info("producer [{}] interrupted", producerId);
+                log.info("Producer worker interrupted: producerId={}", producerId);
                 break;
 
             } catch (Exception e) {
-                log.error("producer [{}] technical error", producerId, e);
+                log.error("Producer worker encountered technical error: producerId={}, topic={}",
+                        producerId, topicOut, e);
 
                 try {
                     Thread.sleep(delay);
                 } catch (InterruptedException interruptedException) {
                     Thread.currentThread().interrupt();
-                    log.info("producer [{}] interrupted during delay", producerId);
+                    log.info("Producer worker interrupted during backoff: producerId={}", producerId);
                     break;
                 }
             }
         }
 
-        log.info("producer [{}] stopped", producerId);
+        log.info("Producer worker stopped: producerId={}", producerId);
     }
 
     /**
-     * выставляет флаг остановки для корректного завершения цикла потока.
+     * Выставляет флаг остановки для корректного завершения рабочего цикла потока.
      */
     public void stop() {
-        log.info("stopping Producer [{}]...", producerId);
+        log.info("Stopping producer worker: producerId={}", producerId);
         isActive.set(false);
     }
 }

@@ -9,12 +9,13 @@ import ru.itone.illya4gurenko.entity.enums.EventType;
 import java.util.List;
 
 /**
- * корневой dto входящего сообщения из кафки от внешней системы (например, SMART).
+ * Корневой DTO входящего сообщения из Kafka от внешней системы.
  */
 @Data
 @Accessors(chain = true)
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class ConsumerKafkaDto {
+
     private Long actualTimestamp;
     private String systemId;
     private String requestId;

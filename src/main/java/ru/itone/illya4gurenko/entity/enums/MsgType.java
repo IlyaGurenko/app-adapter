@@ -1,9 +1,9 @@
 package ru.itone.illya4gurenko.entity.enums;
 
 /**
- * идентификатор системы-источника сообщений.
+ * Идентификатор системы-источника сообщений.
  */
 public enum MsgType {
-    /** система gru */
+    /** Система GRU. */
     GRU
 }

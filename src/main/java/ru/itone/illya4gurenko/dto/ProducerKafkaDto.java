@@ -9,16 +9,16 @@ import ru.itone.illya4gurenko.entity.enums.MsgType;
 import java.util.List;
 
 /**
- * корневой dto исходящего сообщения с пачкой событий, отправляемого в кафку.
+ * Корневой DTO исходящего сообщения с пачкой событий для отправки в Kafka.
  */
 @Data
 @Accessors(chain = true)
 public class ProducerKafkaDto {
+
     private Long actualTimestamp;
     private MsgType systemId;
     private String requestId;
     private EventType eventType;
     private EntityType entityType;
     private List<ProducerEventDto> events;
-
 }

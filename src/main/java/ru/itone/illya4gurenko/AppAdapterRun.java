@@ -8,7 +8,7 @@ import org.springframework.scheduling.annotation.EnableScheduling;
 import ru.itone.illya4gurenko.config.AppInitializer;
 
 /**
- * главный класс приложения app_adapter, регистрирующий хук выключения jvm.
+ * Главный класс приложения app-adapter, запускающий контекст Spring Boot и регистрирующий хук завершения JVM.
  */
 @SpringBootApplication
 @EnableScheduling
@@ -16,7 +16,7 @@ import ru.itone.illya4gurenko.config.AppInitializer;
 public class AppAdapterRun {
 
     /**
-     * точка входа в приложение, запускающая контекст spring boot и регистрирующая shutdown hook.
+     * Запускает Spring Boot приложение и регистрирует shutdown hook для остановки воркеров.
      */
     public static void main(String[] args) {
 
@@ -28,19 +28,19 @@ public class AppAdapterRun {
 
         Runtime.getRuntime().addShutdownHook(
                 new Thread(() -> {
-                    log.info("shutdown hook started");
+                    log.info("Shutdown hook started");
 
                     try {
                         appInitializer.stopWorkers();
-                        log.info("producer and consumer workers stopped");
+                        log.info("Producer and consumer workers stopped");
                     } catch (Exception e) {
-                        log.error("error during shutdown", e);
+                        log.error("Error during shutdown hook execution", e);
                     }
 
-                    log.info("shutdown hook finished");
+                    log.info("Shutdown hook finished");
                 }, "app-adapter-shutdown-hook")
         );
 
-        log.info("shutdown hook registered");
+        log.info("Shutdown hook registered");
     }
 }

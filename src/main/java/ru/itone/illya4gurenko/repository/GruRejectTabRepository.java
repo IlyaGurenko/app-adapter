@@ -6,23 +6,23 @@ import ru.itone.illya4gurenko.entity.GruRejectTab;
 import java.util.List;
 
 /**
- * mybatis-репозиторий для сохранения забракованных записей (GRU_REJECT_TAB).
+ * MyBatis-репозиторий для сохранения забракованных записей в таблице GRU_REJECT_TAB.
  */
 @Mapper
 public interface GruRejectTabRepository {
 
     /**
-     * сохраняет запись с описанием ошибки и брака.
+     * Сохраняет запись с описанием причины отбраковки.
      */
     void save(GruRejectTab rejectTab);
 
     /**
-     * пакетная вставка записи с описанием ошибки без дополнительного запроса selectKey.
+     * Выполняет пакетную вставку записи отбраковки без дополнительного запроса selectKey.
      */
     void saveBatchItem(GruRejectTab rejectTab);
 
     /**
-     * возвращает все записи забракованных транзакций.
+     * Возвращает список всех забракованных записей.
      */
     List<GruRejectTab> findAll();
 }

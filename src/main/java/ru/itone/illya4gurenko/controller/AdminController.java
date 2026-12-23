@@ -8,15 +8,15 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import ru.itone.illya4gurenko.config.AppInitializer;
 import ru.itone.illya4gurenko.controller.dto.AdminResponse;
 import ru.itone.illya4gurenko.controller.dto.ConsumerMetricsResponse;
 import ru.itone.illya4gurenko.controller.dto.KafkaLatencyResponse;
 import ru.itone.illya4gurenko.dao.AppAdapterTransDao;
-import ru.itone.illya4gurenko.config.AppInitializer;
 import ru.itone.illya4gurenko.service.KafkaLatencyService;
 
 /**
- * контроллер для ручного администрирования фоновых процессов и мониторинга скорости адаптера.
+ * Административный REST-контроллер для управления фоновыми воркерами и просмотра метрик адаптера.
  */
 @RestController
 @RequestMapping("/api/admin")
@@ -29,7 +29,7 @@ public class AdminController {
     private final KafkaLatencyService kafkaLatencyService;
 
     /**
-     * возвращает текущее состояние worker-потоков сервиса.
+     * Возвращает текущее состояние рабочих потоков адаптера.
      */
     @GetMapping("/status")
     public ResponseEntity<AdminResponse> status() {
@@ -39,7 +39,7 @@ public class AdminController {
     }
 
     /**
-     * возвращает агрегированные метрики времени обработки транзакций консьюмером.
+     * Возвращает агрегированные метрики времени и скорости обработки транзакций консьюмером.
      */
     @GetMapping("/metrics")
     public ResponseEntity<ConsumerMetricsResponse> metrics() {
@@ -77,7 +77,7 @@ public class AdminController {
     }
 
     /**
-     * возвращает время получения адаптером ответа из kafka от app-changer (changer OUT -> adapter IN).
+     * Возвращает задержку доставки ответа через Kafka от app-changer до app-adapter.
      */
     @GetMapping("/latency/from-changer")
     public ResponseEntity<KafkaLatencyResponse> latencyFromChanger() {
@@ -85,7 +85,7 @@ public class AdminController {
     }
 
     /**
-     * возвращает время получения записи ченджером от продюсера адаптера (adapter OUT -> changer IN).
+     * Возвращает задержку доставки запроса через Kafka от продюсера app-adapter до app-changer.
      */
     @GetMapping("/latency/from-producer")
     public ResponseEntity<KafkaLatencyResponse> latencyFromProducer() {
@@ -93,11 +93,11 @@ public class AdminController {
     }
 
     /**
-     * перезачитывает таблицу APP_ADAPTER_CONFIG и перезапускает все потоки.
+     * Перечитывает конфигурацию APP_ADAPTER_CONFIG и перезапускает все воркеры.
      */
     @PostMapping("/restart")
     public ResponseEntity<AdminResponse> restart() {
-        log.warn("ADMIN: restart workers requested");
+        log.warn("Admin requested workers restart");
 
         appInitializer.restartWorkers();
 
@@ -107,11 +107,11 @@ public class AdminController {
     }
 
     /**
-     * останавливает фоновые потоки отправки и чтения, сохраняя работу rest-сервиса.
+     * Останавливает фоновые потоки отправки и чтения без остановки REST-сервиса.
      */
     @PostMapping("/workers/stop")
     public ResponseEntity<AdminResponse> stopWorkers() {
-        log.warn("ADMIN: stop workers requested");
+        log.warn("Admin requested workers stop");
 
         appInitializer.stopWorkers();
 
@@ -121,11 +121,11 @@ public class AdminController {
     }
 
     /**
-     * инициирует корректное выключение приложения и завершение jvm.
+     * Инициирует корректное выключение приложения и завершение JVM.
      */
     @PostMapping("/shutdown")
     public ResponseEntity<AdminResponse> shutdown() {
-        log.warn("ADMIN: full application shutdown requested");
+        log.warn("Admin requested full application shutdown");
 
         Thread shutdownThread = new Thread(() -> {
             try {
@@ -134,7 +134,7 @@ public class AdminController {
                 Thread.currentThread().interrupt();
             }
 
-            log.warn("ADMIN: shutting down JVM");
+            log.warn("Admin shutdown initiating JVM exit");
 
             System.exit(0);
         });
@@ -149,7 +149,7 @@ public class AdminController {
     }
 
     /**
-     * формирует объект ответа с текущим статусом сервиса.
+     * Формирует объект ответа с текущим статусом и количеством воркеров адаптера.
      */
     private AdminResponse buildResponse(String message) {
         return new AdminResponse(

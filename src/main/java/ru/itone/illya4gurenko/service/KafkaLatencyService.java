@@ -13,7 +13,7 @@ import java.time.ZoneId;
 import java.time.ZonedDateTime;
 
 /**
- * сервис расчета времени доставки сообщений через kafka между app-adapter и app-changer.
+ * Сервис расчета задержки доставки сообщений через Kafka между app-adapter и app-changer.
  */
 @Service
 @RequiredArgsConstructor
@@ -27,8 +27,7 @@ public class KafkaLatencyService {
     private final AppAdapterIoMsgsDao ioMsgsDao;
 
     /**
-     * высчитывает время получения адаптером ответа из kafka:
-     * сравнивает время отправки последнего OUT-сообщения из app-changer и время получения IN-сообщения в app-adapter.
+     * Вычисляет время доставки ответа из app-changer в app-adapter на основе меток аудита OUT и IN.
      */
     public KafkaLatencyResponse calculateReceiveFromKafkaLatency() {
         ChangerIoMsgDto changerOut = changerRestClient.getLatestIoMsg("OUT");
@@ -63,8 +62,7 @@ public class KafkaLatencyService {
     }
 
     /**
-     * высчитывает время получения записи от продюсера адаптера:
-     * сравнивает время отправки OUT-сообщения продюсером app-adapter и время получения последнего IN-сообщения в app-changer.
+     * Вычисляет время доставки запроса от продюсера app-adapter до app-changer на основе меток аудита OUT и IN.
      */
     public KafkaLatencyResponse calculateReceiveFromProducerLatency() {
         ChangerIoMsgDto changerIn = changerRestClient.getLatestIoMsg("IN");

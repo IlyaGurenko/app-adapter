@@ -7,8 +7,8 @@ import org.springframework.stereotype.Service;
 import ru.itone.illya4gurenko.dao.GruVistaDao;
 
 /**
- * регламентный сервис восстановления брошенных записей, оставшихся в статусе IN_PROCESS
- * при падениях JVM, обрывах сети или нештатных сбоях продюсера.
+ * Регламентный сервис восстановления зависших записей в статусе IN_PROCESS
+ * после падений JVM, обрывов сети или нештатных сбоев продюсера.
  */
 @Service
 @RequiredArgsConstructor
@@ -18,19 +18,18 @@ public class StuckRecordsRecoveryService {
     private final GruVistaDao gruVistaDao;
 
     /**
-     * периодически сбрасывает статус брошенных записей из IN_PROCESS обратно в WAIT
-     * (только если для них НЕТ активной транзакции в APP_ADAPTER_TRANS).
-     * Безопасен для любого объема очереди (хоть 10 млн записей).
+     * Периодически сбрасывает статус брошенных записей из IN_PROCESS обратно в WAIT
+     * при отсутствии активной транзакции в APP_ADAPTER_TRANS.
      */
     @Scheduled(fixedDelayString = "${app-adapter.recovery.stuck-records.delay:60000}", initialDelay = 15000)
     public void recoverStuckRecords() {
         try {
             int resetCount = gruVistaDao.resetOrphanedStuckRecords();
             if (resetCount > 0) {
-                log.warn("Recovery job reset {} orphaned IN_PROCESS records back to WAIT", resetCount);
+                log.warn("Reset orphaned IN_PROCESS records back to WAIT: count={}", resetCount);
             }
         } catch (Exception e) {
-            log.error("Error during orphaned records recovery job", e);
+            log.error("Failed to recover orphaned IN_PROCESS records", e);
         }
     }
 }

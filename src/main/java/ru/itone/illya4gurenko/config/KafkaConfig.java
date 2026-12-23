@@ -23,7 +23,7 @@ import static ru.itone.illya4gurenko.utils.TimeAndSizeUtils.mb;
 import static ru.itone.illya4gurenko.utils.TimeAndSizeUtils.minutes;
 
 /**
- * класс конфигурации фабрик продюсеров, шаблонов и консьюмеров apache kafka.
+ * Конфигурация фабрик продюсеров, шаблонов отправки и консьюмеров Apache Kafka.
  */
 @Configuration
 @RequiredArgsConstructor
@@ -38,7 +38,7 @@ public class KafkaConfig {
     private String groupId;
 
     /**
-     * создает фабрику kafka-продюсеров с включенной идемпотентностью и подтверждением всех реплик (acks=all).
+     * Создает фабрику Kafka-продюсеров с включенной идемпотентностью и подтверждением всех реплик.
      */
     @Bean
     public ProducerFactory<String, String> producerFactory() {
@@ -61,7 +61,7 @@ public class KafkaConfig {
     }
 
     /**
-     * регистрирует бин KafkaTemplate для отправки строковых сообщений.
+     * Регистрирует бин KafkaTemplate для отправки строковых сообщений в Kafka.
      */
     @Bean
     public KafkaTemplate<String, String> kafkaTemplate() {
@@ -69,7 +69,7 @@ public class KafkaConfig {
     }
 
     /**
-     * создает фабрику kafka-консьюмеров с ручным коммитом смещений и безопасным десериализатором ошибок.
+     * Создает фабрику Kafka-консьюмеров с ручным коммитом смещений и безопасным десериализатором ошибок.
      */
     @Bean
     public ConsumerFactory<String, String> consumerFactory() {

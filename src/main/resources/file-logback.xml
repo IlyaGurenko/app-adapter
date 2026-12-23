@@ -1,26 +1,21 @@
 <configuration>
 
-    <!-- Поддержка свойства Spring Boot app-adapter.dynamic.log.path и переменной DYNAMIC_LOG_PATH -->
-    <springProperty scope="context" name="dynamicLogPath" source="app-adapter.dynamic.log.path" defaultValue="logs"/>
+    <springProperty scope="context" name="dynamicLogPath" source="app-adapter.dynamic.log.path" defaultValue="./logs"/>
 
-    <!-- Вывод в файл с автоматической ротацией -->
+    <appender name="STDOUT" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder>
+            <pattern>%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n</pattern>
+        </encoder>
+    </appender>
+
     <appender name="FILE" class="ch.qos.logback.core.rolling.RollingFileAppender">
-        <!-- Активный файл лога -->
         <file>${dynamicLogPath}/app.log</file>
         <append>true</append>
 
-        <!-- Политика ротации: по размеру (25МБ) и времени (3 дня) -->
         <rollingPolicy class="ch.qos.logback.core.rolling.SizeAndTimeBasedRollingPolicy">
-            <!-- Шаблон архивов -->
             <fileNamePattern>${dynamicLogPath}/app.%d{yyyy-MM-dd}.%i.log.gz</fileNamePattern>
-
-            <!-- Максимальный объем одного файла лога — 25 Мегабайт -->
             <maxFileSize>25MB</maxFileSize>
-
-            <!-- Срок хранения архивов логов — максимум 3 дня -->
             <maxHistory>3</maxHistory>
-
-            <!-- Суммарный лимит всех архивов на диске -->
             <totalSizeCap>1GB</totalSizeCap>
         </rollingPolicy>
 
@@ -29,9 +24,9 @@
         </encoder>
     </appender>
 
-    <!-- Корневой уровень логирования (вывод подключен только к файлу) -->
     <root level="INFO">
-        <appender-ref ref="FILE" />
+        <appender-ref ref="STDOUT"/>
+        <appender-ref ref="FILE"/>
     </root>
 
 </configuration>

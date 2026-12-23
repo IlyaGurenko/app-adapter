@@ -12,23 +12,24 @@ import ru.itone.illya4gurenko.repository.GruRejectTabRepository;
 import java.util.List;
 
 /**
- * слой доступа к таблице забракованных записей (таблица GRU_REJECT_TAB).
+ * Слой доступа к таблице забракованных записей GRU_REJECT_TAB.
  */
 @Component
 @RequiredArgsConstructor
 public class GruRejectDao {
+
     private final GruRejectTabRepository repository;
     private final SqlSessionFactory factory;
 
     /**
-     * сохраняет информацию об отклоненной или ошибочной записи.
+     * Сохраняет информацию об отклоненной или ошибочной записи.
      */
     public void save(GruRejectTab rejectTab) {
         repository.save(rejectTab);
     }
 
     /**
-     * пакетно сохраняет список отклоненных или ошибочных записей в GRU_REJECT_TAB за один JDBC-батч.
+     * Пакетно сохраняет список отклоненных записей в таблицу GRU_REJECT_TAB за один JDBC-батч.
      */
     @Transactional
     public void saveBatch(List<GruRejectTab> rejectTabs) {

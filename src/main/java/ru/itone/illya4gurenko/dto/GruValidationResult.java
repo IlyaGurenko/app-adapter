@@ -7,7 +7,7 @@ import java.util.Collections;
 import java.util.List;
 
 /**
- * результат валидации ответа kafka: списки записей для пакетного обновления и отбраковки в бд.
+ * Результат валидации ответа Kafka, содержащий списки записей для обновления и отбраковки в БД.
  */
 public record GruValidationResult(
         List<GruVistaTab> rowsToUpdate,
@@ -17,10 +17,9 @@ public record GruValidationResult(
 ) {
 
     /**
-     * возвращает пустой результат валидации без изменений в бд.
+     * Возвращает пустой результат валидации без изменений в БД.
      */
     public static GruValidationResult empty() {
         return new GruValidationResult(Collections.emptyList(), Collections.emptyList(), false, null);
     }
 }
-

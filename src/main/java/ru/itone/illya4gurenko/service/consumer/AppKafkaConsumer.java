@@ -10,7 +10,7 @@ import org.springframework.kafka.listener.KafkaMessageListenerContainer;
 import org.springframework.stereotype.Component;
 
 /**
- * универсальный прототип-компонент контейнера kafka-консьюмера с ручным подтверждением смещений (MANUAL_IMMEDIATE).
+ * Прототип-компонент контейнера Kafka-консьюмера с ручным немедленным подтверждением смещений.
  */
 @Component
 @Scope("prototype")
@@ -23,7 +23,7 @@ public class AppKafkaConsumer {
     private int consumerId;
 
     /**
-     * выполняет запуск слушателя для переданного топика и связывает его с целевым обработчиком.
+     * Запускает слушатель Kafka для указанного топика и передает входящие сообщения целевому обработчику.
      */
     public void start(
             String topicIn,
@@ -32,7 +32,7 @@ public class AppKafkaConsumer {
     ) {
         this.consumerId = consumerId;
 
-        log.info("starting consumer [{}] for topic: {}", consumerId, topicIn);
+        log.info("Starting Kafka consumer: consumerId={}, topic={}", consumerId, topicIn);
 
         ContainerProperties properties = new ContainerProperties(topicIn);
         properties.setAckMode(ContainerProperties.AckMode.MANUAL_IMMEDIATE);
@@ -40,18 +40,18 @@ public class AppKafkaConsumer {
 
         properties.setMessageListener(
                 (AcknowledgingMessageListener<String, String>) (record, acknowledgment) -> {
-                    log.info("consumer [{}] got message: topic={}, partition={}, offset={}, key={}",
+                    log.debug("Received Kafka message: consumerId={}, topic={}, partition={}, offset={}, key={}",
                             consumerId, record.topic(), record.partition(), record.offset(), record.key());
                     try {
                         messageConsumer.consume(record.value());
 
                         acknowledgment.acknowledge();
-                        log.info("consumer [{}] successfully processed and acknowledged. partition={}, offset={}",
-                                consumerId, record.partition(), record.offset());
+                        log.info("Processed and acknowledged Kafka message: consumerId={}, topic={}, partition={}, offset={}",
+                                consumerId, record.topic(), record.partition(), record.offset());
 
                     } catch (RuntimeException e) {
-                        log.error("consumer [{}] failed processing message. partition={}, offset={}",
-                                consumerId, record.partition(), record.offset(), e);
+                        log.error("Failed to process Kafka message: consumerId={}, topic={}, partition={}, offset={}",
+                                consumerId, record.topic(), record.partition(), record.offset(), e);
                         throw e;
                     }
                 }
@@ -61,17 +61,17 @@ public class AppKafkaConsumer {
         container.setBeanName("kafka-listener-" + topicIn + "-" + consumerId);
         container.start();
 
-        log.info("consumer [{}] container started successfully for topic: {}", consumerId, topicIn);
+        log.info("Kafka consumer container started: consumerId={}, topic={}", consumerId, topicIn);
     }
 
     /**
-     * останавливает работу контейнера слушателя kafka.
+     * Останавливает контейнер слушателя Kafka.
      */
     public void stop() {
         if (container != null) {
-            log.info("stopping Consumer [{}]...", consumerId);
+            log.info("Stopping Kafka consumer: consumerId={}", consumerId);
             container.stop();
-            log.info("consumer [{}] stopped", consumerId);
+            log.info("Kafka consumer stopped: consumerId={}", consumerId);
         }
     }
 }

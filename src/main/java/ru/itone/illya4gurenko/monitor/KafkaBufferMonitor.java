@@ -8,7 +8,7 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
 /**
- * сервис периодического мониторинга заполненности буфера kafka producer через micrometer.
+ * Сервис периодического мониторинга заполненности буфера Kafka-продюсера через Micrometer.
  */
 @Service
 @RequiredArgsConstructor
@@ -21,11 +21,7 @@ public class KafkaBufferMonitor {
     private final MeterRegistry meterRegistry;
 
     /**
-     * проверяет размер доступного буфера продюсера кафки и предупреждает при переполнении > 80%.
-     * <p>
-     * метрики регистрируются {@link ru.itone.illya4gurenko.metrics.KafkaClientMetricsBinder}
-     * при создании producer; до первого подключения к kafka gauge'ей ещё нет — это нормально.
-     * </p>
+     * Проверяет объем доступного буфера Kafka-продюсера и логирует предупреждение при заполнении свыше 80%.
      */
     @Scheduled(fixedRate = 30000)
     public void monitorProducerBuffer() {
@@ -52,12 +48,12 @@ public class KafkaBufferMonitor {
         double totalMb = totalBytes / (1024 * 1024);
 
         if (usedPercentage > 80.0) {
-            log.warn("kafka buffer warning: Used {} MB of {} MB ({}%)",
+            log.warn("Kafka producer buffer usage high: usedMb={}, totalMb={}, usedPercent={}%",
                     String.format("%.2f", usedMb),
                     String.format("%.2f", totalMb),
                     String.format("%.2f", usedPercentage));
         } else {
-            log.info("kafka producer buffer: {} MB / {} MB used ({}%)",
+            log.info("Kafka producer buffer status: usedMb={}, totalMb={}, usedPercent={}%",
                     String.format("%.2f", usedMb),
                     String.format("%.2f", totalMb),
                     String.format("%.1f", usedPercentage));

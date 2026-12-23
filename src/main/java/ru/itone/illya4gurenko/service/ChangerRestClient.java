@@ -7,7 +7,7 @@ import org.springframework.web.client.RestClient;
 import ru.itone.illya4gurenko.controller.dto.ChangerIoMsgDto;
 
 /**
- * rest-клиент для обращения к сервису app-changer за записями APP_CHANGER_IO_MSGS.
+ * REST-клиент для обращения к сервису app-changer за записями таблицы APP_CHANGER_IO_MSGS.
  */
 @Component
 @Slf4j
@@ -15,17 +15,18 @@ public class ChangerRestClient {
 
     private final RestClient restClient;
 
+    /**
+     * Создает REST-клиент с базовым адресом сервиса app-changer и поддержкой трассировки.
+     */
     public ChangerRestClient(RestClient.Builder restClientBuilder,
                              @Value("${app-adapter.changer.url:http://localhost:8080}") String changerUrl) {
-        // Builder из Spring Boot уже настроен на ObservationRegistry,
-        // поэтому исходящий вызов получает клиентский span и передаёт traceparent.
         this.restClient = restClientBuilder
                 .baseUrl(changerUrl)
                 .build();
     }
 
     /**
-     * запрашивает последнюю запись из APP_CHANGER_IO_MSGS по направлению (IN / OUT).
+     * Запрашивает последнюю запись из APP_CHANGER_IO_MSGS по указанному направлению сообщения.
      */
     public ChangerIoMsgDto getLatestIoMsg(String dir) {
         try {
@@ -41,7 +42,7 @@ public class ChangerRestClient {
                         return null;
                     });
         } catch (Exception e) {
-            log.error("Failed to fetch latest IO_MSG (dir={}) from app-changer", dir, e);
+            log.error("Failed to fetch latest IO message from app-changer: dir={}", dir, e);
             return null;
         }
     }

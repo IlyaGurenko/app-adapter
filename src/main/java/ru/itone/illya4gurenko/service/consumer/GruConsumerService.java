@@ -21,8 +21,8 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 /**
- * основной сервис обработки входящих сообщений из kafka: десериализация, проверка идемпотентности,
- * вызов валидации и пакетное сохранение результатов в бд.
+ * Основной сервис обработки входящих ответов из Kafka: десериализация, проверка идемпотентности,
+ * валидация результатов и пакетное сохранение изменений в БД.
  */
 @Service
 @RequiredArgsConstructor
@@ -45,17 +45,17 @@ public class GruConsumerService implements MessageConsumer {
     private final MeterRegistry meterRegistry;
 
     /**
-     * выполняет бизнес-обработку одного полученного json-ответа от kafka.
+     * Выполняет полный цикл обработки одного входящего JSON-ответа из Kafka.
      */
     @Override
     public void consume(String json) {
 
-        log.debug("consume json:\n{}", json);
+        log.debug("Received Kafka response payload: {}", json);
 
         ConsumerKafkaDto consumerDto = mapperUtils.tryMappingToConsumerKafkaDto(json);
 
         if (consumerDto == null) {
-            log.error("failed to parse ConsumerKafkaDto from Kafka message");
+            log.error("Failed to parse ConsumerKafkaDto from Kafka message");
             countResponse("invalid");
             return;
         }
@@ -63,7 +63,7 @@ public class GruConsumerService implements MessageConsumer {
         String requestId = consumerDto.getRequestId();
 
         if (requestId == null || requestId.isBlank()) {
-            log.error("kafka response does not contain requestId");
+            log.error("Kafka response is missing requestId");
             countResponse("invalid");
             return;
         }
@@ -71,53 +71,56 @@ public class GruConsumerService implements MessageConsumer {
         AppAdapterTrans trans = transDao.findByRequestId(requestId);
 
         if (trans == null) {
-            log.warn("trans with requestId='{}' not found in APP_ADAPTER_TRANS. Validating GRU_VISTA_TAB directly...", requestId);
+            log.warn("Transaction not found in APP_ADAPTER_TRANS, validating GRU_VISTA_TAB directly: requestId={}",
+                    requestId);
             try {
                 validateAndPersist(consumerDto);
-                log.info("consumer successfully processed orphaned response for requestId={}", requestId);
+                log.info("Processed orphaned Kafka response: requestId={}", requestId);
                 countResponse("success");
             } catch (Exception e) {
-                log.error("failed to process orphaned response for requestId={}", requestId, e);
+                log.error("Failed to process orphaned Kafka response: requestId={}", requestId, e);
                 countResponse("error");
             }
             return;
         }
 
-        // проверка идемпотентности во избежание повторной обработки дубликатов из kafka
         if (trans.getStatus() == FocStatus.SUCCESS || trans.getStatus() == FocStatus.ERROR) {
-            log.warn("message with requestId='{}' already processed with status={}. Skipping duplicate.", requestId, trans.getStatus());
+            log.warn("Skipped duplicate Kafka response: requestId={}, status={}", requestId, trans.getStatus());
             countResponse("duplicate");
             return;
         }
 
         recordResponseDuration(trans);
 
-        log.info("consumer starts processing requestId={}, previousStatus={}", requestId, trans.getStatus());
+        log.info("Started processing Kafka response: requestId={}, previousStatus={}", requestId, trans.getStatus());
 
         consumerStatusService.startProcessing(trans, json, numberPC);
 
         try {
             long begin = System.currentTimeMillis();
             GruValidationResult result = validateAndPersist(consumerDto);
-            long endValidateIDs = System.currentTimeMillis() - begin;
-            log.info("Validate data in consumer: {}", endValidateIDs);
+            long validateDurationMs = System.currentTimeMillis() - begin;
+            log.debug("Validated and persisted consumer batch: requestId={}, durationMs={}",
+                    requestId, validateDurationMs);
 
             if ("ERROR".equalsIgnoreCase(consumerDto.getStatus()) || result.batchFailed()) {
                 String errorDesc = result.errorReason() != null ? result.errorReason() : "batch error processed";
                 consumerStatusService.updateFinalStatus(trans, FocStatus.ERROR, null, errorDesc);
                 countResponse("business_error");
             } else {
-                long begin1 = System.currentTimeMillis();
+                long statusUpdateStart = System.currentTimeMillis();
                 consumerStatusService.updateFinalStatus(trans, FocStatus.SUCCESS, "0", "SUCCESS");
                 countResponse("success");
-                long endUpdateStatusSuccess = System.currentTimeMillis() - begin1;
-                log.info("final operation success: {}", endUpdateStatusSuccess);
+                long statusUpdateDurationMs = System.currentTimeMillis() - statusUpdateStart;
+                log.debug("Updated final transaction status to SUCCESS: requestId={}, durationMs={}",
+                        requestId, statusUpdateDurationMs);
             }
 
-            log.info("consumer finished requestId={}, finalStatus={} with time: {}", requestId, trans.getStatus(), endValidateIDs);
+            log.info("Finished processing Kafka response: requestId={}, finalStatus={}, durationMs={}",
+                    requestId, trans.getStatus(), validateDurationMs);
 
         } catch (Exception e) {
-            log.error("technical error processing requestId={}", requestId, e);
+            log.error("Technical error while processing Kafka response: requestId={}", requestId, e);
 
             String errorMsg = e.getMessage() != null ? e.getMessage() : "technical error";
             consumerStatusService.updateFinalStatus(trans, FocStatus.ERROR, "500", "consumer failed: " + errorMsg);
@@ -128,18 +131,17 @@ public class GruConsumerService implements MessageConsumer {
     }
 
     /**
-     * вычитывает отправленные строки из бд, запускает чистую валидацию
-     * и атомарно сохраняет все изменения в GRU_VISTA_TAB и GRU_REJECT_TAB пакетным JDBC-запросом
+     * Загружает отправленные строки из БД, запускает их валидацию и атомарно сохраняет изменения пакетными JDBC-запросами.
      */
     private GruValidationResult validateAndPersist(ConsumerKafkaDto consumerDto) {
         String requestId = consumerDto.getRequestId();
 
         long t0 = System.currentTimeMillis();
         List<GruVistaTab> sentRows = gruVistaDao.findBySvfeLoadId(requestId);
-        long tFind = System.currentTimeMillis() - t0;
+        long findDurationMs = System.currentTimeMillis() - t0;
 
         if (sentRows == null || sentRows.isEmpty()) {
-            log.error("No records found in GRU_VISTA_TAB for SVFE_LOAD_ID={}", requestId);
+            log.error("No records found in GRU_VISTA_TAB: requestId={}", requestId);
             return GruValidationResult.empty();
         }
 
@@ -147,7 +149,6 @@ public class GruConsumerService implements MessageConsumer {
 
         long t1 = System.currentTimeMillis();
         if (!result.rowsToUpdate().isEmpty() || !result.rowsToReject().isEmpty()) {
-            //обновление батчем
             transactionTemplate.executeWithoutResult(status -> {
                 gruVistaDao.finalUpdateGru(result.rowsToUpdate());
                 if (!result.rowsToReject().isEmpty()) {
@@ -155,22 +156,23 @@ public class GruConsumerService implements MessageConsumer {
                 }
             });
         }
-        long tUpdates = System.currentTimeMillis() - t1;
+        long persistDurationMs = System.currentTimeMillis() - t1;
 
-        log.info("TIMING requestId={}: findBySvfeLoadId={} ms, batchPersist={} ms", requestId, tFind, tUpdates);
+        log.info("Persisted consumer batch: requestId={}, rowsUpdated={}, rowsRejected={}, findMs={}, persistMs={}",
+                requestId, result.rowsToUpdate().size(), result.rowsToReject().size(),
+                findDurationMs, persistDurationMs);
         return result;
     }
 
     /**
-     * учитывает результат обработки ответа из kafka ({@code success}, {@code business_error},
-     * {@code error}, {@code invalid}, {@code duplicate}).
+     * Увеличивает счетчик обработанных ответов из Kafka по типу результата.
      */
     private void countResponse(String result) {
         meterRegistry.counter(RESPONSES_METRIC, "result", result).increment();
     }
 
     /**
-     * фиксирует e2e-задержку от создания транзакции запроса до получения ответа из kafka.
+     * Фиксирует время обработки от создания транзакции запроса до получения ответа из Kafka.
      */
     private void recordResponseDuration(AppAdapterTrans trans) {
         if (trans.getInsTs() == null) {

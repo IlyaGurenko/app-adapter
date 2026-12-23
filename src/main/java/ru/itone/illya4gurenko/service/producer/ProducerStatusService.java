@@ -14,7 +14,7 @@ import ru.itone.illya4gurenko.entity.enums.FocStatus;
 import ru.itone.illya4gurenko.utils.AdapterEntityFactory;
 
 /**
- * сервис управления транзакциями и сохранения аудит-логов для отправляемых пакетов.
+ * Сервис управления статусами транзакций и сохранения аудит-записей для исходящих пакетов.
  */
 @Service
 @RequiredArgsConstructor
@@ -26,7 +26,7 @@ public class ProducerStatusService {
     private final AdapterEntityFactory adapterEntityFactory;
 
     /**
-     * сохраняет первичную запись о транзакции пакета со статусом CONSUMER_WAIT.
+     * Сохраняет первичную запись транзакции пакета со статусом CONSUMER_WAIT.
      */
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     public void saveInitialTrans(AppAdapterTrans trans) {
@@ -35,19 +35,21 @@ public class ProducerStatusService {
                 .setRespDesc("Waiting for Kafka response");
 
         transDao.save(trans);
+        log.debug("Saved initial transaction: requestId={}, status={}", trans.getRequestId(), trans.getStatus());
     }
 
     /**
-     * логирует исходящее json-сообщение в аудит-таблицу io-сообщений.
+     * Сохраняет исходящее JSON-сообщение в таблицу аудита IO-сообщений.
      */
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     public void saveSuccessLog(AppAdapterTrans trans, String json, Long nodeId) {
         AppAdapterIoMsgs ioMsg = adapterEntityFactory.createIoMsg(trans.getId(), Dir.OUT, json, nodeId);
         ioMsgsDao.save(ioMsg);
+        log.debug("Saved outgoing IO message: transId={}, nodeId={}", trans.getId(), nodeId);
     }
 
     /**
-     * переводит транзакцию в статус ошибки ERROR при сбое отправки в кафку.
+     * Переводит транзакцию в статус ERROR при сбое отправки пакета в Kafka.
      */
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     public void markAsError(AppAdapterTrans trans, String errorMsg) {
@@ -56,5 +58,6 @@ public class ProducerStatusService {
                 .setRespDesc(errorMsg);
 
         transDao.updateStatus(trans);
+        log.warn("Marked transaction as ERROR: requestId={}, reason={}", trans.getRequestId(), errorMsg);
     }
 }

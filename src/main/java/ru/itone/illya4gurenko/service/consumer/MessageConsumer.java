@@ -1,13 +1,13 @@
 package ru.itone.illya4gurenko.service.consumer;
 
 /**
- * функциональный интерфейс для абстрагирования обработки входящих строковых сообщений из kafka.
+ * Функциональный интерфейс обработчика входящих строковых сообщений из Kafka.
  */
 @FunctionalInterface
 public interface MessageConsumer {
 
     /**
-     * обрабатывает полученную строку сообщения из kafka.
+     * Обрабатывает полученную строку сообщения из Kafka.
      */
     void consume(String message);
 }

@@ -7,7 +7,7 @@ import ru.itone.illya4gurenko.entity.enums.Dir;
 import ru.itone.illya4gurenko.repository.AppAdapterIoMsgsRepository;
 
 /**
- * слой доступа к аудиту входящих и исходящих сырых сообщений (таблица APP_ADAPTER_IO_MSGS).
+ * Слой доступа к таблице аудита входящих и исходящих сообщений APP_ADAPTER_IO_MSGS.
  */
 @Component
 @RequiredArgsConstructor
@@ -16,14 +16,14 @@ public class AppAdapterIoMsgsDao {
     private final AppAdapterIoMsgsRepository repository;
 
     /**
-     * сохраняет запись входящего или исходящего json-сообщения в аудит-таблицу.
+     * Сохраняет запись входящего или исходящего JSON-сообщения в таблицу аудита.
      */
     public void save(AppAdapterIoMsgs ioMsgs) {
         repository.save(ioMsgs);
     }
 
     /**
-     * ищет запись аудита по requestId транзакции и направлению (IN / OUT).
+     * Ищет запись аудита по идентификатору запроса и направлению сообщения.
      */
     public AppAdapterIoMsgs findByRequestIdAndDir(String requestId, Dir dir) {
         if (requestId == null || requestId.isBlank() || dir == null) {

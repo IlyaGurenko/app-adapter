@@ -16,8 +16,8 @@ import ru.itone.illya4gurenko.utils.MapperUtils;
 import java.util.List;
 
 /**
- * основной сервис координации процесса отправки: получение большой пачки, нарезка по 100 штук,
- * сериализация, учет транзакций и отправка каждого пакета в топик.
+ * Основной сервис отправки пакетов в Kafka: вычитывает батч записей, сериализует подпачки,
+ * регистрирует транзакции и выполняет отправку в исходящий топик.
  */
 @Service
 @RequiredArgsConstructor
@@ -44,21 +44,20 @@ public class GruProducerService {
     private final MeterRegistry meterRegistry;
 
     /**
-     * выполняет один цикл вычитки большой пачки, нарезки по batchSize (100 штук),
-     * создания транзакций и отправки сообщений в kafka.
+     * Выполняет один цикл выборки записей, формирования подпачек, регистрации транзакций и отправки их в Kafka.
      */
     public boolean produce(String topicOut) {
         long begin = System.currentTimeMillis();
         List<ProducerKafkaDto> dtos = batchingService.batchAndUpdate(fetchSize, batchSize);
-        long endBatchAndUpdate = System.currentTimeMillis() - begin;
+        long fetchDurationMs = System.currentTimeMillis() - begin;
 
         if (dtos == null || dtos.isEmpty()) {
             return false;
         }
 
         int totalRows = dtos.stream().mapToInt(d -> d.getEvents() != null ? d.getEvents().size() : 0).sum();
-        log.info("TIME found big batch {} rows, split into {} sub-batches time: {}",
-                totalRows, dtos.size(), endBatchAndUpdate);
+        log.info("Fetched batch from DB: totalRows={}, subBatches={}, durationMs={}",
+                totalRows, dtos.size(), fetchDurationMs);
 
         boolean hasSuccess = false;
 
@@ -70,7 +69,7 @@ public class GruProducerService {
             String json = mapperUtils.tryMappingToStr(curDto);
 
             if (json == null || json.isEmpty()) {
-                log.error("failed to serialize producer message requestId={}", curDto.getRequestId());
+                log.error("Failed to serialize producer message: requestId={}", curDto.getRequestId());
                 countRequest("serialization_error");
                 continue;
             }
@@ -85,34 +84,33 @@ public class GruProducerService {
                         curDto.getRequestId(),
                         json
                 );
-                //сохр в io_msg
                 producerStatusService.saveSuccessLog(trans, json, nodeId);
 
-                log.info("request successfully sent to Kafka. requestId={}, topic={}, status={}",
+                log.info("Sent batch to Kafka: requestId={}, topic={}, status={}",
                         curDto.getRequestId(), topicOut, trans.getStatus());
 
                 hasSuccess = true;
                 countRequest("success");
 
             } catch (Exception e) {
-                log.error("failed to send request to kafka. requestId={}", curDto.getRequestId(), e);
+                log.error("Failed to send batch to Kafka: requestId={}, topic={}", curDto.getRequestId(), topicOut, e);
 
                 String errorMsg = e.getMessage() != null ? e.getMessage() : "kafka producer error";
                 try {
                     producerStatusService.markAsError(trans, errorMsg);
                 } catch (Exception ex) {
-                    log.error("failed to mark trans as error for requestId={}", curDto.getRequestId(), ex);
+                    log.error("Failed to mark transaction as ERROR: requestId={}", curDto.getRequestId(), ex);
                 }
 
-                // Мгновенный сброс строк пачки в GRU_VISTA_TAB обратно в WAIT при сбое отправки
                 try {
                     List<Long> failedIds = curDto.getEvents().stream()
                             .map(ProducerEventDto::getId)
                             .toList();
                     gruVistaDao.updateBatchStatusAndSvfeLoadId(failedIds, FocStatus.WAIT, "None");
-                    log.warn("Reset {} rows back to WAIT for failed requestId={}", failedIds.size(), curDto.getRequestId());
+                    log.warn("Reset failed batch rows back to WAIT: count={}, requestId={}",
+                            failedIds.size(), curDto.getRequestId());
                 } catch (Exception ex) {
-                    log.error("failed to reset rows to WAIT for requestId={}", curDto.getRequestId(), ex);
+                    log.error("Failed to reset rows back to WAIT: requestId={}", curDto.getRequestId(), ex);
                 }
 
                 countRequest("error");
@@ -123,8 +121,7 @@ public class GruProducerService {
     }
 
     /**
-     * учитывает результат отправки запроса в kafka ({@code success}, {@code error},
-     * {@code serialization_error}).
+     * Увеличивает счетчик результатов отправки запросов в Kafka по типу исхода.
      */
     private void countRequest(String result) {
         meterRegistry.counter(REQUESTS_METRIC, "result", result).increment();

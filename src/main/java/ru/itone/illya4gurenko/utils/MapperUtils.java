@@ -8,7 +8,7 @@ import ru.itone.illya4gurenko.dto.ConsumerKafkaDto;
 import ru.itone.illya4gurenko.dto.ProducerKafkaDto;
 
 /**
- * утилитарный класс для преобразования java-объектов (dto) в строку json и обратно.
+ * Утилитарный компонент для сериализации и десериализации DTO-объектов Kafka в JSON и обратно.
  */
 @Component
 @RequiredArgsConstructor
@@ -18,47 +18,42 @@ public class MapperUtils {
     private final ObjectMapper objectMapper;
 
     /**
-     * преобразует объект ProducerKafkaDto в json-строку для отправки в кафку.
+     * Сериализует объект ProducerKafkaDto в JSON-строку для отправки в Kafka.
      */
-    public String tryMappingToStr(ProducerKafkaDto curDto){
-        String json;
+    public String tryMappingToStr(ProducerKafkaDto curDto) {
         try {
-            json = objectMapper.writeValueAsString(curDto);
-            log.debug("success mapping\n{}", json); // ИСПРАВЛЕНО: error заменен на debug
+            String json = objectMapper.writeValueAsString(curDto);
+            log.debug("Serialized ProducerKafkaDto: requestId={}, length={}",
+                    curDto != null ? curDto.getRequestId() : null, json.length());
             return json;
         } catch (Exception e) {
-            log.error("error mapping", e);
+            log.error("Failed to serialize ProducerKafkaDto: requestId={}",
+                    curDto != null ? curDto.getRequestId() : null, e);
             return "";
         }
     }
 
     /**
-     * преобразует полученную из кафки json-строку в объект ConsumerKafkaDto.
+     * Десериализует входящую JSON-строку из Kafka в объект ConsumerKafkaDto.
      */
-    public ConsumerKafkaDto tryMappingToConsumerKafkaDto(String json){
-        ConsumerKafkaDto consumerKafkaDto;
+    public ConsumerKafkaDto tryMappingToConsumerKafkaDto(String json) {
         try {
-            consumerKafkaDto = objectMapper.readValue(json, ConsumerKafkaDto.class);
-            return consumerKafkaDto;
+            return objectMapper.readValue(json, ConsumerKafkaDto.class);
         } catch (Exception e) {
-            log.error("error parse json: {}", json, e);
+            log.error("Failed to deserialize ConsumerKafkaDto: payload={}", json, e);
             return null;
         }
     }
 
     /**
-     * преобразует сохраненную в бд json-строку обратно в объект ProducerKafkaDto (для сверки).
+     * Десериализует сохраненную в БД JSON-строку обратно в объект ProducerKafkaDto для сверки.
      */
-    public ProducerKafkaDto tryMappingToProducerKafkaDto(String json){
-        ProducerKafkaDto sentDto;
+    public ProducerKafkaDto tryMappingToProducerKafkaDto(String json) {
         try {
-            sentDto = objectMapper.readValue(json, ProducerKafkaDto.class);
-            return sentDto;
+            return objectMapper.readValue(json, ProducerKafkaDto.class);
         } catch (Exception e) {
-            // ИСПРАВЛЕНО: добавлен проброс 'e' для отображения стектрейса
-            log.error("error parse sent trans.data", e);
+            log.error("Failed to deserialize ProducerKafkaDto from stored JSON", e);
             return null;
         }
     }
-
 }

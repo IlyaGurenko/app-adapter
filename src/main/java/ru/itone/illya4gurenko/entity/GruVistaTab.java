@@ -10,7 +10,7 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 /**
- * сущность для взаимодействия с таблицей GRU_VISTA_TAB (содержит исходные данные для обработки).
+ * Сущность таблицы исходных бизнес-записей балансов GRU_VISTA_TAB.
  */
 @Data
 @Accessors(chain = true)
@@ -49,5 +49,4 @@ public class GruVistaTab {
     private ProcType focType;
 
     private String svfeLoadId;
-
 }

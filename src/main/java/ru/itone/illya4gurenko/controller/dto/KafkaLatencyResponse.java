@@ -3,7 +3,7 @@ package ru.itone.illya4gurenko.controller.dto;
 import java.time.ZonedDateTime;
 
 /**
- * dto результата расчета времени доставки сообщения через kafka между app-adapter и app-changer.
+ * DTO результата расчета задержки доставки сообщения через Kafka между app-adapter и app-changer.
  */
 public record KafkaLatencyResponse(
         String direction,
@@ -12,4 +12,5 @@ public record KafkaLatencyResponse(
         ZonedDateTime sentAt,
         ZonedDateTime receivedAt,
         Long latencyMs
-) {}
+) {
+}
